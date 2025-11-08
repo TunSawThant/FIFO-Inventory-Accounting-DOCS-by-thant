@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Data Modeling - FIFO Inventory Accounting System</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        'sans': ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                    colors: {
+                        'sage': {
+                            50: '#f6f7f6',
+                            100: '#e3e7e3',
+                            200: '#c7d0c7',
+                            300: '#a3b2a3',
+                            400: '#7a927a',
+                            500: '#5c755c',
+                            600: '#495d49',
+                            700: '#3d4d3d',
+                            800: '#344134',
+                            900: '#2d372d',
+                        },
+                        'charcoal': {
+                            50: '#f6f6f6',
+                            100: '#e7e7e7',
+                            200: '#d1d1d1',
+                            300: '#b0b0b0',
+                            400: '#888888',
+                            500: '#6d6d6d',
+                            600: '#5d5d5d',
+                            700: '#4f4f4f',
+                            800: '#454545',
+                            900: '#3d3d3d',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .nav-link {
+            position: relative;
+            transition: color 0.3s ease;
+        }
+        .nav-link:hover {
+            color: #5c755c;
+        }
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background-color: #5c755c;
+            transition: width 0.3s ease;
+        }
+        .nav-link:hover::after {
+            width: 100%;
+        }
+        .schema-card {
+            transition: all 0.3s ease;
+        }
+        .schema-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1);
+        }
+        .code-block {
+            background: #1a1a1a;
+            color: #e5e5e5;
+            border-radius: 8px;
+            padding: 1rem;
+            font-family: 'Courier New', monospace;
+            font-size: 0.875rem;
+            line-height: 1.5;
+            overflow-x: auto;
+        }
+        .sql-keyword { color: #ff6b6b; }
+        .sql-string { color: #4ecdc4; }
+        .sql-comment { color: #95a5a6; }
+    </style>
+</head>
+<body class="bg-sage-50 font-sans">
+    <!-- Navigation -->
+    <nav class="bg-white shadow-sm sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center">
+                    <a href="index.html" class="flex items-center">
+                        <i class="fas fa-warehouse text-sage-600 text-2xl mr-3"></i>
+                        <span class="text-xl font-semibold text-charcoal-800">FIFO Inventory System</span>
+                    </a>
+                </div>
+                <div class="hidden md:flex space-x-8">
+                    <a href="index.html" class="nav-link text-charcoal-600 hover:text-sage-600">Home</a>
+                    <a href="core-concepts.html" class="nav-link text-charcoal-600 hover:text-sage-600">Core Concepts</a>
+                    <a href="data-modeling.html" class="nav-link text-sage-600 font-medium">Data Modeling</a>
+                    <a href="transaction-design.html" class="nav-link text-charcoal-600 hover:text-sage-600">Transaction Design</a>
+                    <a href="stock-flow-reporting.html" class="nav-link text-charcoal-600 hover:text-sage-600">Reporting</a>
+                    <a href="implementation-guide.html" class="nav-link text-charcoal-600 hover:text-sage-600">Implementation</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="bg-gradient-to-r from-sage-100 to-sage-200 py-16">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center">
+                <h1 class="text-4xl font-bold text-charcoal-900 mb-4">Data Modeling & Database Schema</h1>
+                <p class="text-xl text-charcoal-600 max-w-3xl mx-auto">
+                    Comprehensive database design for multi-warehouse, multi-currency FIFO inventory management system with detailed table structures and relationships.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Schema Overview -->
+    <section class="py-16 bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl font-bold text-charcoal-900 mb-4">Database Architecture</h2>
+                <p class="text-lg text-charcoal-600">Entity-relationship model for comprehensive inventory management</p>
+            </div>
+            
+            <div class="grid md:grid-cols-3 gap-8 mb-12">
+                <div class="schema-card bg-sage-50 p-6 rounded-xl">
+                    <div class="text-sage-600 text-3xl mb-4">
+                        <i class="fas fa-layer-group"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold text-charcoal-900 mb-3">Core Entities</h3>
+                    <p class="text-charcoal-600">Products, warehouses, suppliers, and customers form the foundation of the inventory system.</p>
+                </div>
+                
+                <div class="schema-card bg-sage-50 p-6 rounded-xl">
+                    <div class="text-sage-600 text-3xl mb-4">
+                        <i class="fas fa-exchange-alt"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold text-charcoal-900 mb-3">Transaction Layer</h3>
+                    <p class="text-charcoal-600">Detailed tracking of all inventory movements with FIFO cost layer management.</p>
+                </div>
+                
+                <div class="schema-card bg-sage-50 p-6 rounded-xl">
+                    <div class="text-sage-600 text-3xl mb-4">
+                        <i class="fas fa-chart-bar"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold text-charcoal-900 mb-3">Reporting Layer</h3>
+                    <p class="text-charcoal-600">Comprehensive views and aggregations for financial and operational reporting.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Core Tables -->
+    <section class="py-16 bg-sage-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <h2 class="text-3xl font-bold text-charcoal-900 text-center mb-12">Core Database Tables</h2>
+            
+            <!-- Products Table -->
+            <div class="mb-12">
+                <div class="bg-white rounded-xl shadow-sm overflow-hidden">
+                    <div class="bg-sage-600 text-white px-6 py-4">
+                        <h3 class="text-xl font-semibold">
+                            <i class="fas fa-box mr-2"></i>Products Table
+                        </h3>
+                        <p class="text-sage-100 text-sm mt-1">Master product catalog with multi-currency pricing</p>
+                    </div>
+                    <div class="p-6">
+                        <div class="code-block">
+<span class="sql-comment">-- Products master table</span>
+<span class="sql-keyword">CREATE TABLE</span> products (
+    product_id <span class="sql-keyword">INT</span> <span class="sql-keyword">PRIMARY KEY</span> <span class="sql-keyword">AUTO_INCREMENT</span>,
+    sku <span class="sql-keyword">VARCHAR</span>(50) <span class="sql-keyword">UNIQUE NOT NULL</span>,
+    product_name <span class="sql-keyword">VARCHAR</span>(255) <span class="sql-keyword">NOT NULL</span>,
+    description <span class="sql-keyword">TEXT</span>,
+    category_id <span class="sql-keyword">INT</span>,
+    unit_of_measure <span class="sql-keyword">VARCHAR</span>(20) <span class="sql-keyword">DEFAULT</span> <span class="sql-string">'EA'</span>,
+    base_currency <span class="sql-keyword">VARCHAR</span>(3) <span class="sql-keyword">DEFAULT</span> <span class="sql-string">'USD'</span>,
+    standard_cost <span class="sql-keyword">DECIMAL</span>(12,4),
+    selling_price <span class="sql-keyword">DECIMAL</span>(12,4),
+    is_active <span class="sql-keyword">BOOLEAN DEFAULT TRUE</span>,
+    created_at <span class="sql-keyword">TIMESTAMP DEFAULT CURRENT_TIMESTAMP</span>,
+    updated_at <span class="sql-keyword">TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP</span>,
+    <span class="sql-keyword">FOREIGN KEY</span> (category_id) <span class="sql-keyword">REFERENCES</span> categories(category_id)
+);
+                        </div>
+                        <div class="mt-4 grid md:grid-cols-3 gap-4 text-sm">
+                            <div>
+                                <strong class="text-charcoal-900">Key Fields:</strong>
+                                <ul class="text-charcoal-600 mt-2 space-y-1">
+                                    <li>• product_id: Primary key</li>
+                                    <li>• sku: Unique identifier</li>
+                                    <li>• base_currency: Default currency</li>
+                                </ul>
+                            </div>
+                            <div>
+                                <strong class="text-charcoal-900">Pricing:</strong>
+                                <ul class="text-charcoal-600 mt-2 space-y-1">
+                                    <li>• standard_cost: Reference cost</li>
+                                    <li>• selling_price: Default price</li>
+                                    <li>• Multi-currency support</li>
+                                </ul>
+                            </div>
+                            <div>
+                                <strong class="text-charcoal-900">Tracking:</strong>
+                                <ul class="text-charcoal-600 mt-2 space-y-1">
+                                    <li>• is_active: Status flag</li>
+                                    <li>• created_at: Creation timestamp</li>
+                                    <li>• updated_at: Last update</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Warehouses Table -->
+            <div class="mb-12">
+                <div class="bg-white rounded-xl shadow-sm overflow-hidden">
+                    <div class="bg-sage-600 text-white px-6 py-4">
+                        <h3 class="text-xl font-semibold">
+                            <i class="fas fa-warehouse mr-2"></i>Warehouses Table
+                        </h3>
+                        <p class="text-sage-100 text-sm mt-1">Multi-location warehouse management</p>
+                    </div>
+                    <div class="p-6">
+                        <div class="code-block">
+<span class="sql-comment">-- Warehouse locations</span>
+<span class="sql-keyword">CREATE TABLE</span> warehouses (
+    warehouse_id <span class="sql-keyword">INT</span> <span class="sql-keyword">PRIMARY KEY</span> <span class="sql-keyword">AUTO_INCREMENT</span>,
+    warehouse_code <span class="sql-keyword">VARCHAR</span>(10) <span class="sql-keyword">UNIQUE NOT NULL</span>,
+    warehouse_name <span class="sql-keyword">VARCHAR</span>(100) <span class="sql-keyword">NOT NULL</span>,
+    address_line1 <span class="sql-keyword">VARCHAR</span>(255),
+    address_line2 <span class="sql-keyword">VARCHAR</span>(255),
+    city <span class="sql-keyword">VARCHAR</span>(100),
+    state_province <span class="sql-keyword">VARCHAR</span>(100),
+    postal_code <span class="sql-keyword">VARCHAR</span>(20),
+    country_code <span class="sql-keyword">VARCHAR</span>(2),
+    manager_id <span class="sql-keyword">INT</span>,
+    is_active <span class="sql-keyword">BOOLEAN DEFAULT TRUE</span>,
+    created_at <span class="sql-keyword">TIMESTAMP DEFAULT CURRENT_TIMESTAMP</span>,
+    <span class="sql-keyword">FOREIGN KEY</span> (manager_id) <span class="sql-keyword">REFERENCES</span> users(user_id)
+);
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Inventory Layers Table (FIFO Core) -->
+            <div class="mb-12">
+                <div class="bg-white rounded-xl shadow-sm overflow-hidden">
+                    <div class="bg-sage-600 text-white px-6 py-4">
+                        <h3 class="text-xl font-semibold">
+                            <i class="fas fa-layer-group mr-2"></i>Inventory Layers Table
+                        </h3>
+                        <p class="text-sage-100 text-sm mt-1">FIFO cost layer tracking - the heart of the system</p>
+                    </div>
+                    <div class="p-6">
+                        <div class="code-block">
+<span class="sql-comment">-- FIFO inventory cost layers</span>
+<span class="sql-keyword">CREATE TABLE</span> inventory_layers (
+    layer_id <span class="sql-keyword">INT</span> <span class="sql-keyword">PRIMARY KEY</span> <span class="sql-keyword">AUTO_INCREMENT</span>,
+    product_id <span class="sql-keyword">INT NOT NULL</span>,
+    warehouse_id <span class="sql-keyword">INT NOT NULL</span>,
+    receipt_date <span class="sql-keyword">DATE NOT NULL</span>,
+    quantity_received <span class="sql-keyword">DECIMAL</span>(12,4) <span class="sql-keyword">NOT NULL</span>,
+    quantity_remaining <span class="sql-keyword">DECIMAL</span>(12,4) <span class="sql-keyword">NOT NULL</span>,
+    unit_cost <span class="sql-keyword">DECIMAL</span>(12,4) <span class="sql-keyword">NOT NULL</span>,
+    currency_code <span class="sql-keyword">VARCHAR</span>(3) <span class="sql-keyword">NOT NULL</span>,
+    exchange_rate <span class="sql-keyword">DECIMAL</span>(12,6) <span class="sql-keyword">DEFAULT</span> 1.000000,
+    source_document <span class="sql-keyword">VARCHAR</span>(50), <span class="sql-comment">-- PO Number, Production Order, etc.</span>
+    source_type <span class="sql-keyword">ENUM</span>(<span class="sql-string">'PURCHASE'</span>, <span class="sql-string">'PRODUCTION'</span>, <span class="sql-string">'TRANSFER'</span>, <span class="sql-string">'ADJUSTMENT'</span>),
+    is_active <span class="sql-keyword">BOOLEAN DEFAULT TRUE</span>,
+    created_at <span class="sql-keyword">TIMESTAMP DEFAULT CURRENT_TIMESTAMP</span>,
+    <span class="sql-keyword">FOREIGN KEY</span> (product_id) <span class="sql-keyword">REFERENCES</span> products(product_id),
+    <span class="sql-keyword">FOREIGN KEY</span> (warehouse_id) <span class="sql-keyword">REFERENCES</span> warehouses(warehouse_id),
+    <span class="sql-keyword">INDEX</span> idx_fifo_order (product_id, warehouse_id, receipt_date, layer_id)
+);
+                        </div>
+                        <div class="mt-4 bg-sage-50 p-4 rounded-lg">
+                            <h4 class="font-semibold text-charcoal-900 mb-2">FIFO Logic Implementation:</h4>
+                            <ul class="text-charcoal-600 text-sm space-y-1">
+                                <li>• <strong>Chronological Order:</strong> Layers processed by receipt_date (oldest first)</li>
+                                <li>• <strong>Quantity Tracking:</strong> quantity_remaining decreases with each consumption</li>
+                                <li>• <strong>Multi-Currency:</strong> Original cost preserved with exchange rates</li>
+                                <li>• <strong>Source Tracking:</strong> Full audit trail of inventory origins</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Inventory Transactions Table -->
+            <div class="mb-12">
+                <div class="bg-white rounded-xl shadow-sm overflow-hidden">
+                    <div class="bg-sage-600 text-white px-6 py-4">
+                        <h3 class="text-xl font-semibold">
+                            <i class="fas fa-exchange-alt mr-2"></i>Inventory Transactions Table
+                        </h3>
+                        <p class="text-sage-100 text-sm mt-1">Complete audit trail of all inventory movements</p>
+                    </div>
+                    <div class="p-6">
+                        <div class="code-block">
+<span class="sql-comment">-- Inventory transaction history</span>
+<span class="sql-keyword">CREATE TABLE</span> inventory_transactions (
+    transaction_id <span class="sql-keyword">INT</span> <span class="sql-keyword">PRIMARY KEY</span> <span class="sql-keyword">AUTO_INCREMENT</span>,
+    transaction_date <span class="sql-keyword">TIMESTAMP DEFAULT CURRENT_TIMESTAMP</span>,
+    product_id <span class="sql-keyword">INT NOT NULL</span>,
+    warehouse_id <span class="sql-keyword">INT NOT NULL</span>,
+    transaction_type <span class="sql-keyword">ENUM</span>(<span class="sql-string">'IN'</span>, <span class="sql-string">'OUT'</span>) <span class="sql-keyword">NOT NULL</span>,
+    movement_type <span class="sql-keyword">ENUM</span>(<span class="sql-string">'PURCHASE'</span>, <span class="sql-string">'SALE'</span>, <span class="sql-string">'PRODUCTION'</span>, <span class="sql-string">'TRANSFER'</span>, <span class="sql-string">'ADJUSTMENT'</span>, <span class="sql-string">'RETURN'</span>),
+    quantity <span class="sql-keyword">DECIMAL</span>(12,4) <span class="sql-keyword">NOT NULL</span>,
+    unit_cost <span class="sql-keyword">DECIMAL</span>(12,4), <span class="sql-comment">-- For inbound transactions</span>
+    total_cost <span class="sql-keyword">DECIMAL</span>(14,4), <span class="sql-comment">-- Calculated FIFO cost for outbound</span>
+    currency_code <span class="sql-keyword">VARCHAR</span>(3),
+    exchange_rate <span class="sql-keyword">DECIMAL</span>(12,6) <span class="sql-keyword">DEFAULT</span> 1.000000,
+    reference_document <span class="sql-keyword">VARCHAR</span>(50), <span class="sql-comment">-- SO, PO, TO numbers</span>
+    layer_id <span class="sql-keyword">INT</span>, <span class="sql-comment">-- Links to consumed inventory layer for outbound</span>
+    notes <span class="sql-keyword">TEXT</span>,
+    created_by <span class="sql-keyword">INT</span>,
+    <span class="sql-keyword">FOREIGN KEY</span> (product_id) <span class="sql-keyword">REFERENCES</span> products(product_id),
+    <span class="sql-keyword">FOREIGN KEY</span> (warehouse_id) <span class="sql-keyword">REFERENCES</span> warehouses(warehouse_id),
+    <span class="sql-keyword">FOREIGN KEY</span> (layer_id) <span class="sql-keyword">REFERENCES</span> inventory_layers(layer_id),
+    <span class="sql-keyword">FOREIGN KEY</span> (created_by) <span class="sql-keyword">REFERENCES</span> users(user_id)
+);
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Currency and Exchange Rates -->
+            <div class="mb-12">
+                <div class="bg-white rounded-xl shadow-sm overflow-hidden">
+                    <div class="bg-sage-600 text-white px-6 py-4">
+                        <h3 class="text-xl font-semibold">
+                            <i class="fas fa-coins mr-2"></i>Currency Management
+                        </h3>
+                        <p class="text-sage-100 text-sm mt-1">Multi-currency support with exchange rate tracking</p>
+                    </div>
+                    <div class="p-6">
+                        <div class="grid md:grid-cols-2 gap-6">
+                            <div>
+                                <h4 class="font-semibold text-charcoal-900 mb-3">Currencies Table</h4>
+                                <div class="code-block text-xs">
+<span class="sql-keyword">CREATE TABLE</span> currencies (
+    currency_code <span class="sql-keyword">VARCHAR</span>(3) <span class="sql-keyword">PRIMARY KEY</span>,
+    currency_name <span class="sql-keyword">VARCHAR</span>(100) <span class="sql-keyword">NOT NULL</span>,
+    symbol <span class="sql-keyword">VARCHAR</span>(10),
+    decimal_places <span class="sql-keyword">INT DEFAULT</span> 2,
+    is_active <span class="sql-keyword">BOOLEAN DEFAULT TRUE</span>
+);
+                                </div>
+                            </div>
+                            <div>
+                                <h4 class="font-semibold text-charcoal-900 mb-3">Exchange Rates Table</h4>
+                                <div class="code-block text-xs">
+<span class="sql-keyword">CREATE TABLE</span> exchange_rates (
+    rate_id <span class="sql-keyword">INT</span> <span class="sql-keyword">PRIMARY KEY</span> <span class="sql-keyword">AUTO_INCREMENT</span>,
+    from_currency <span class="sql-keyword">VARCHAR</span>(3) <span class="sql-keyword">NOT NULL</span>,
+    to_currency <span class="sql-keyword">VARCHAR</span>(3) <span class="sql-keyword">NOT NULL</span>,
+    exchange_rate <span class="sql-keyword">DECIMAL</span>(12,6) <span class="sql-keyword">NOT NULL</span>,
+    effective_date <span class="sql-keyword">DATE NOT NULL</span>,
+    source <span class="sql-keyword">VARCHAR</span>(50), <span class="sql-comment">-- 'ECB', 'FIXER', 'MANUAL'</span>
+    created_at <span class="sql-keyword">TIMESTAMP DEFAULT CURRENT_TIMESTAMP</span>
+);
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Key Relationships -->
+    <section class="py-16 bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl font-bold text-charcoal-900 mb-4">Key Relationships & Constraints</h2>
+                <p class="text-lg text-charcoal-600">Ensuring data integrity and business rule enforcement</p>
+            </div>
+            
+            <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+                <div class="bg-sage-50 p-6 rounded-xl">
+                    <div class="text-sage-600 text-2xl mb-3">
+                        <i class="fas fa-link"></i>
+                    </div>
+                    <h3 class="text-lg font-semibold text-charcoal-900 mb-2">Foreign Keys</h3>
+                    <p class="text-charcoal-600 text-sm">Maintain referential integrity across all tables with cascading updates and deletes.</p>
+                </div>
+                
+                <div class="bg-sage-50 p-6 rounded-xl">
+                    <div class="text-sage-600 text-2xl mb-3">
+                        <i class="fas fa-shield-alt"></i>
+                    </div>
+                    <h3 class="text-lg font-semibold text-charcoal-900 mb-2">Check Constraints</h3>
+                    <p class="text-charcoal-600 text-sm">Enforce business rules like positive quantities and valid exchange rates.</p>
+                </div>
+                
+                <div class="bg-sage-50 p-6 rounded-xl">
+                    <div class="text-sage-600 text-2xl mb-3">
+                        <i class="fas fa-index"></i>
+                    </div>
+                    <h3 class="text-lg font-semibold text-charcoal-900 mb-2">Indexes</h3>
+                    <p class="text-charcoal-600 text-sm">Optimize FIFO processing with strategic indexes on date and product combinations.</p>
+                </div>
+                
+                <div class="bg-sage-50 p-6 rounded-xl">
+                    <div class="text-sage-600 text-2xl mb-3">
+                        <i class="fas fa-balance-scale"></i>
+                    </div>
+                    <h3 class="text-lg font-semibold text-charcoal-900 mb-2">Triggers</h3>
+                    <p class="text-charcoal-600 text-sm">Automatic layer updates and transaction logging for audit trails.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Navigation to Next Section -->
+    <section class="py-12 bg-sage-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <h3 class="text-2xl font-semibold text-charcoal-900 mb-4">Ready for the next step?</h3>
+            <p class="text-lg text-charcoal-600 mb-8">Learn how to implement FIFO logic in transaction processing</p>
+            <a href="transaction-design.html" class="inline-flex items-center bg-sage-600 text-white px-8 py-3 rounded-lg font-medium hover:bg-sage-700 transition-colors">
+                Continue to Transaction Design
+                <i class="fas fa-arrow-right ml-2"></i>
+            </a>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-charcoal-900 text-white py-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center">
+                <div class="flex items-center justify-center mb-4">
+                    <i class="fas fa-warehouse text-sage-400 text-2xl mr-3"></i>
+                    <span class="text-xl font-semibold">FIFO Inventory System</span>
+                </div>
+                <p class="text-charcoal-300 mb-4">Complete implementation guide for modern inventory accounting</p>
+                <p class="text-sm text-charcoal-400">
+                    © 2024 FIFO Inventory Accounting System Guide. Built for developers and business analysts.
+                </p>
+            </div>
+        </div>
+    </footer>
+</body>
+</html>

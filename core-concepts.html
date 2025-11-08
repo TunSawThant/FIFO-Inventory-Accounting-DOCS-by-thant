@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Core Concepts - FIFO Inventory Accounting System</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        'sans': ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                    colors: {
+                        'sage': {
+                            50: '#f6f7f6',
+                            100: '#e3e7e3',
+                            200: '#c7d0c7',
+                            300: '#a3b2a3',
+                            400: '#7a927a',
+                            500: '#5c755c',
+                            600: '#495d49',
+                            700: '#3d4d3d',
+                            800: '#344134',
+                            900: '#2d372d',
+                        },
+                        'charcoal': {
+                            50: '#f6f6f6',
+                            100: '#e7e7e7',
+                            200: '#d1d1d1',
+                            300: '#b0b0b0',
+                            400: '#888888',
+                            500: '#6d6d6d',
+                            600: '#5d5d5d',
+                            700: '#4f4f4f',
+                            800: '#454545',
+                            900: '#3d3d3d',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .nav-link {
+            position: relative;
+            transition: color 0.3s ease;
+        }
+        .nav-link:hover {
+            color: #5c755c;
+        }
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background-color: #5c755c;
+            transition: width 0.3s ease;
+        }
+        .nav-link:hover::after {
+            width: 100%;
+        }
+        .concept-card {
+            transition: all 0.3s ease;
+        }
+        .concept-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1);
+        }
+    </style>
+</head>
+<body class="bg-sage-50 font-sans">
+    <!-- Navigation -->
+    <nav class="bg-white shadow-sm sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center">
+                    <a href="index.html" class="flex items-center">
+                        <i class="fas fa-warehouse text-sage-600 text-2xl mr-3"></i>
+                        <span class="text-xl font-semibold text-charcoal-800">FIFO Inventory System</span>
+                    </a>
+                </div>
+                <div class="hidden md:flex space-x-8">
+                    <a href="index.html" class="nav-link text-charcoal-600 hover:text-sage-600">Home</a>
+                    <a href="core-concepts.html" class="nav-link text-sage-600 font-medium">Core Concepts</a>
+                    <a href="data-modeling.html" class="nav-link text-charcoal-600 hover:text-sage-600">Data Modeling</a>
+                    <a href="transaction-design.html" class="nav-link text-charcoal-600 hover:text-sage-600">Transaction Design</a>
+                    <a href="stock-flow-reporting.html" class="nav-link text-charcoal-600 hover:text-sage-600">Reporting</a>
+                    <a href="implementation-guide.html" class="nav-link text-charcoal-600 hover:text-sage-600">Implementation</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="bg-gradient-to-r from-sage-100 to-sage-200 py-16">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center">
+                <h1 class="text-4xl font-bold text-charcoal-900 mb-4">Core Concepts & Business Rules</h1>
+                <p class="text-xl text-charcoal-600 max-w-3xl mx-auto">
+                    Understanding the fundamental principles of FIFO inventory accounting and the business rules that govern modern inventory management systems.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- FIFO Fundamentals -->
+    <section class="py-16 bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid lg:grid-cols-2 gap-12 items-center">
+                <div>
+                    <h2 class="text-3xl font-bold text-charcoal-900 mb-6">What is FIFO?</h2>
+                    <p class="text-lg text-charcoal-600 mb-6">
+                        FIFO (First-In, First-Out) is an inventory valuation method where the oldest inventory items are recorded as sold first. This approach assumes that costs associated with inventory purchased earliest are the first to be recognized in cost of goods sold (COGS).
+                    </p>
+                    <div class="bg-sage-50 p-6 rounded-xl">
+                        <h4 class="font-semibold text-charcoal-900 mb-3">Key Principle</h4>
+                        <p class="text-charcoal-600">
+                            While FIFO often mirrors the physical flow of goods, it's important to understand that the FIFO costing method tracks <strong>cost flow</strong> rather than literal movement of specific items.
+                        </p>
+                    </div>
+                </div>
+                <div class="bg-sage-50 p-8 rounded-2xl">
+                    <h3 class="text-xl font-semibold text-charcoal-900 mb-4">FIFO in Action</h3>
+                    <div class="space-y-4">
+                        <div class="flex items-center">
+                            <div class="bg-sage-600 text-white rounded-full w-8 h-8 flex items-center justify-center text-sm font-bold mr-4">1</div>
+                            <span class="text-charcoal-700">Oldest inventory costs are matched against current revenue</span>
+                        </div>
+                        <div class="flex items-center">
+                            <div class="bg-sage-600 text-white rounded-full w-8 h-8 flex items-center justify-center text-sm font-bold mr-4">2</div>
+                            <span class="text-charcoal-700">Ending inventory reflects most recent purchase costs</span>
+                        </div>
+                        <div class="flex items-center">
+                            <div class="bg-sage-600 text-white rounded-full w-8 h-8 flex items-center justify-center text-sm font-bold mr-4">3</div>
+                            <span class="text-charcoal-700">Provides realistic inventory valuation during inflation</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Business Rules Section -->
+    <section class="py-16 bg-sage-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl font-bold text-charcoal-900 mb-4">Business Rules</h2>
+                <p class="text-lg text-charcoal-600">Essential rules governing FIFO inventory management</p>
+            </div>
+            
+            <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <div class="concept-card bg-white p-6 rounded-xl">
+                    <div class="text-sage-600 text-3xl mb-4">
+                        <i class="fas fa-calendar-alt"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold text-charcoal-900 mb-3">Chronological Processing</h3>
+                    <p class="text-charcoal-600">Inventory must be processed in strict chronological order based on receipt date, ensuring oldest stock is used first.</p>
+                </div>
+                
+                <div class="concept-card bg-white p-6 rounded-xl">
+                    <div class="text-sage-600 text-3xl mb-4">
+                        <i class="fas fa-balance-scale"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold text-charcoal-900 mb-3">Cost Layering</h3>
+                    <p class="text-charcoal-600">Each inventory receipt creates a new cost layer that must be tracked separately until completely consumed.</p>
+                </div>
+                
+                <div class="concept-card bg-white p-6 rounded-xl">
+                    <div class="text-sage-600 text-3xl mb-4">
+                        <i class="fas fa-shield-alt"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold text-charcoal-900 mb-3">Inventory Integrity</h3>
+                    <p class="text-charcoal-600">Total inventory value must always equal the sum of all active cost layers, ensuring accounting accuracy.</p>
+                </div>
+                
+                <div class="concept-card bg-white p-6 rounded-xl">
+                    <div class="text-sage-600 text-3xl mb-4">
+                        <i class="fas fa-globe"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold text-charcoal-900 mb-3">Multi-Currency Support</h3>
+                    <p class="text-charcoal-600">Inventory costs must be tracked in original currency with exchange rate conversions for reporting.</p>
+                </div>
+                
+                <div class="concept-card bg-white p-6 rounded-xl">
+                    <div class="text-sage-600 text-3xl mb-4">
+                        <i class="fas fa-warehouse"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold text-charcoal-900 mb-3">Warehouse Segregation</h3>
+                    <p class="text-charcoal-600">FIFO logic applies independently to each warehouse location, maintaining separate cost layers per facility.</p>
+                </div>
+                
+                <div class="concept-card bg-white p-6 rounded-xl">
+                    <div class="text-sage-600 text-3xl mb-4">
+                        <i class="fas fa-chart-line"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold text-charcoal-900 mb-3">Profit Recognition</h3>
+                    <p class="text-charcoal-600">Gross profit must be calculated using actual FIFO costs, providing accurate profitability analysis.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Transaction Types -->
+    <section class="py-16 bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl font-bold text-charcoal-900 mb-4">Supported Transaction Types</h2>
+                <p class="text-lg text-charcoal-600">Comprehensive inventory transaction processing capabilities</p>
+            </div>
+            
+            <div class="grid md:grid-cols-2 gap-8">
+                <div class="bg-sage-50 p-8 rounded-2xl">
+                    <h3 class="text-2xl font-semibold text-charcoal-900 mb-6">
+                        <i class="fas fa-arrow-down text-sage-600 mr-3"></i>Inbound Transactions
+                    </h3>
+                    <div class="space-y-4">
+                        <div class="flex items-center">
+                            <div class="bg-sage-600 text-white rounded-full w-6 h-6 flex items-center justify-center text-xs font-bold mr-3">1</div>
+                            <span class="text-charcoal-700"><strong>Purchase Receipts:</strong> Record inventory purchases with cost layers</span>
+                        </div>
+                        <div class="flex items-center">
+                            <div class="bg-sage-600 text-white rounded-full w-6 h-6 flex items-center justify-center text-xs font-bold mr-3">2</div>
+                            <span class="text-charcoal-700"><strong>Production Receipts:</strong> Record manufactured goods completion</span>
+                        </div>
+                        <div class="flex items-center">
+                            <div class="bg-sage-600 text-white rounded-full w-6 h-6 flex items-center justify-center text-xs font-bold mr-3">3</div>
+                            <span class="text-charcoal-700"><strong>Transfer Receipts:</strong> Record inventory transfers from other warehouses</span>
+                        </div>
+                        <div class="flex items-center">
+                            <div class="bg-sage-600 text-white rounded-full w-6 h-6 flex items-center justify-center text-xs font-bold mr-3">4</div>
+                            <span class="text-charcoal-700"><strong>Return Receipts:</strong> Process customer returns back to inventory</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="bg-sage-50 p-8 rounded-2xl">
+                    <h3 class="text-2xl font-semibold text-charcoal-900 mb-6">
+                        <i class="fas fa-arrow-up text-sage-600 mr-3"></i>Outbound Transactions
+                    </h3>
+                    <div class="space-y-4">
+                        <div class="flex items-center">
+                            <div class="bg-sage-600 text-white rounded-full w-6 h-6 flex items-center justify-center text-xs font-bold mr-3">1</div>
+                            <span class="text-charcoal-700"><strong>Sales Shipments:</strong> Process customer sales using FIFO costs</span>
+                        </div>
+                        <div class="flex items-center">
+                            <div class="bg-sage-600 text-white rounded-full w-6 h-6 flex items-center justify-center text-xs font-bold mr-3">2</div>
+                            <span class="text-charcoal-700"><strong>Production Consumption:</strong> Issue raw materials to production</span>
+                        </div>
+                        <div class="flex items-center">
+                            <div class="bg-sage-600 text-white rounded-full w-6 h-6 flex items-center justify-center text-xs font-bold mr-3">3</div>
+                            <span class="text-charcoal-700"><strong>Transfer Shipments:</strong> Send inventory to other warehouse locations</span>
+                        </div>
+                        <div class="flex items-center">
+                            <div class="bg-sage-600 text-white rounded-full w-6 h-6 flex items-center justify-center text-xs font-bold mr-3">4</div>
+                            <span class="text-charcoal-700"><strong>Adjustments:</strong> Correct inventory quantities and values</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FIFO vs Other Methods -->
+    <section class="py-16 bg-sage-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl font-bold text-charcoal-900 mb-4">FIFO vs Other Inventory Methods</h2>
+                <p class="text-lg text-charcoal-600">Understanding FIFO's position among inventory valuation methods</p>
+            </div>
+            
+            <div class="overflow-x-auto">
+                <table class="w-full bg-white rounded-xl shadow-sm overflow-hidden">
+                    <thead class="bg-sage-600 text-white">
+                        <tr>
+                            <th class="px-6 py-4 text-left font-semibold">Method</th>
+                            <th class="px-6 py-4 text-left font-semibold">Principle</th>
+                            <th class="px-6 py-4 text-left font-semibold">Best For</th>
+                            <th class="px-6 py-4 text-left font-semibold">IFRS Compliance</th>
+                            <th class="px-6 py-4 text-left font-semibold">Inflation Impact</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-sage-100">
+                        <tr class="hover:bg-sage-50">
+                            <td class="px-6 py-4 font-semibold text-sage-700">FIFO</td>
+                            <td class="px-6 py-4 text-charcoal-600">Oldest inventory sold first</td>
+                            <td class="px-6 py-4 text-charcoal-600">Perishable goods, retail</td>
+                            <td class="px-6 py-4"><span class="bg-green-100 text-green-800 px-2 py-1 rounded-full text-sm">Compliant</span></td>
+                            <td class="px-6 py-4 text-charcoal-600">Higher profits, higher taxes</td>
+                        </tr>
+                        <tr class="hover:bg-sage-50">
+                            <td class="px-6 py-4 font-semibold text-charcoal-700">LIFO</td>
+                            <td class="px-6 py-4 text-charcoal-600">Newest inventory sold first</td>
+                            <td class="px-6 py-4 text-charcoal-600">Non-perishable, volatile prices</td>
+                            <td class="px-6 py-4"><span class="bg-red-100 text-red-800 px-2 py-1 rounded-full text-sm">Not Compliant</span></td>
+                            <td class="px-6 py-4 text-charcoal-600">Lower profits, tax benefits</td>
+                        </tr>
+                        <tr class="hover:bg-sage-50">
+                            <td class="px-6 py-4 font-semibold text-charcoal-700">Weighted Average</td>
+                            <td class="px-6 py-4 text-charcoal-600">Average cost of all items</td>
+                            <td class="px-6 py-4 text-charcoal-600">Commodities, manufacturing</td>
+                            <td class="px-6 py-4"><span class="bg-green-100 text-green-800 px-2 py-1 rounded-full text-sm">Compliant</span></td>
+                            <td class="px-6 py-4 text-charcoal-600">Moderate impact</td>
+                        </tr>
+                        <tr class="hover:bg-sage-50">
+                            <td class="px-6 py-4 font-semibold text-charcoal-700">Specific ID</td>
+                            <td class="px-6 py-4 text-charcoal-600">Track actual item costs</td>
+                            <td class="px-6 py-4 text-charcoal-600">High-value, unique items</td>
+                            <td class="px-6 py-4"><span class="bg-green-100 text-green-800 px-2 py-1 rounded-full text-sm">Compliant</span></td>
+                            <td class="px-6 py-4 text-charcoal-600">Actual cost impact</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <!-- Key Benefits -->
+    <section class="py-16 bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl font-bold text-charcoal-900 mb-4">Key Benefits of FIFO</h2>
+                <p class="text-lg text-charcoal-600">Why businesses choose FIFO for inventory management</p>
+            </div>
+            
+            <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
+                <div class="text-center">
+                    <div class="bg-sage-100 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <i class="fas fa-chart-line text-sage-600 text-2xl"></i>
+                    </div>
+                    <h3 class="text-lg font-semibold text-charcoal-900 mb-2">Accurate Valuation</h3>
+                    <p class="text-charcoal-600 text-sm">Ending inventory reflects current market prices during inflationary periods</p>
+                </div>
+                
+                <div class="text-center">
+                    <div class="bg-sage-100 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <i class="fas fa-sync-alt text-sage-600 text-2xl"></i>
+                    </div>
+                    <h3 class="text-lg font-semibold text-charcoal-900 mb-2">Logical Flow</h3>
+                    <p class="text-charcoal-600 text-sm">Matches natural inventory flow in most businesses, especially perishable goods</p>
+                </div>
+                
+                <div class="text-center">
+                    <div class="bg-sage-100 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <i class="fas fa-globe text-sage-600 text-2xl"></i>
+                    </div>
+                    <h3 class="text-lg font-semibold text-charcoal-900 mb-2">Global Compliance</h3>
+                    <p class="text-charcoal-600 text-sm">Accepted under both GAAP and IFRS accounting standards worldwide</p>
+                </div>
+                
+                <div class="text-center">
+                    <div class="bg-sage-100 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <i class="fas fa-trash-alt text-sage-600 text-2xl"></i>
+                    </div>
+                    <h3 class="text-lg font-semibold text-charcoal-900 mb-2">Reduces Waste</h3>
+                    <p class="text-charcoal-600 text-sm">Prevents inventory obsolescence by ensuring older stock is used first</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Navigation to Next Section -->
+    <section class="py-12 bg-sage-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <h3 class="text-2xl font-semibold text-charcoal-900 mb-4">Ready to dive deeper?</h3>
+            <p class="text-lg text-charcoal-600 mb-8">Explore the database design and data modeling concepts</p>
+            <a href="data-modeling.html" class="inline-flex items-center bg-sage-600 text-white px-8 py-3 rounded-lg font-medium hover:bg-sage-700 transition-colors">
+                Continue to Data Modeling
+                <i class="fas fa-arrow-right ml-2"></i>
+            </a>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-charcoal-900 text-white py-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center">
+                <div class="flex items-center justify-center mb-4">
+                    <i class="fas fa-warehouse text-sage-400 text-2xl mr-3"></i>
+                    <span class="text-xl font-semibold">FIFO Inventory System</span>
+                </div>
+                <p class="text-charcoal-300 mb-4">Complete implementation guide for modern inventory accounting</p>
+                <p class="text-sm text-charcoal-400">
+                    © 2024 FIFO Inventory Accounting System Guide. Built for developers and business analysts.
+                </p>
+            </div>
+        </div>
+    </footer>
+</body>
+</html>

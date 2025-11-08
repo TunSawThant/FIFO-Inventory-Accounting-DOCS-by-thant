@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Database Schema - FIFO Inventory System</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/plotly.js/3.0.3/plotly.min.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        'sans': ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                    colors: {
+                        'sage': {
+                            50: '#f6f7f6',
+                            100: '#e3e7e3',
+                            200: '#c7d0c7',
+                            300: '#a3b2a3',
+                            400: '#7a927a',
+                            500: '#5c755c',
+                            600: '#495d49',
+                            700: '#3d4d3d',
+                            800: '#344134',
+                            900: '#2d372d',
+                        },
+                        'charcoal': {
+                            50: '#f6f6f6',
+                            100: '#e7e7e7',
+                            200: '#d1d1d1',
+                            300: '#b0b0b0',
+                            400: '#888888',
+                            500: '#6d6d6d',
+                            600: '#5d5d5d',
+                            700: '#4f4f4f',
+                            800: '#454545',
+                            900: '#3d3d3d',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .nav-link {
+            position: relative;
+            transition: color 0.3s ease;
+        }
+        .nav-link:hover {
+            color: #5c755c;
+        }
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background-color: #5c755c;
+            transition: width 0.3s ease;
+        }
+        .nav-link:hover::after {
+            width: 100%;
+        }
+        .table-card {
+            transition: all 0.3s ease;
+        }
+        .table-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1);
+        }
+        .erd-container {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+    </style>
+</head>
+<body class="bg-sage-50 font-sans">
+    <!-- Navigation -->
+    <nav class="bg-white shadow-sm sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center">
+                    <a href="index.html" class="flex items-center">
+                        <i class="fas fa-warehouse text-sage-600 text-2xl mr-3"></i>
+                        <span class="text-xl font-semibold text-charcoal-800">FIFO Inventory System</span>
+                    </a>
+                </div>
+                <div class="hidden md:flex space-x-8">
+                    <a href="index.html" class="nav-link text-charcoal-600 hover:text-sage-600">Home</a>
+                    <a href="core-concepts.html" class="nav-link text-charcoal-600 hover:text-sage-600">Core Concepts</a>
+                    <a href="data-modeling.html" class="nav-link text-charcoal-600 hover:text-sage-600">Data Modeling</a>
+                    <a href="transaction-design.html" class="nav-link text-charcoal-600 hover:text-sage-600">Transaction Design</a>
+                    <a href="stock-flow-reporting.html" class="nav-link text-charcoal-600 hover:text-sage-600">Reporting</a>
+                    <a href="implementation-guide.html" class="nav-link text-charcoal-600 hover:text-sage-600">Implementation</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="bg-gradient-to-r from-sage-100 to-sage-200 py-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center">
+                <h1 class="text-3xl font-bold text-charcoal-900 mb-4">Database Schema Visualization</h1>
+                <p class="text-lg text-charcoal-600 max-w-2xl mx-auto">
+                    Interactive entity-relationship diagram and detailed table structures for the FIFO inventory accounting system.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- ERD Visualization -->
+    <section class="py-8 bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="bg-white rounded-xl shadow-sm overflow-hidden">
+                <div class="bg-sage-600 text-white px-6 py-4">
+                    <h2 class="text-xl font-semibold">
+                        <i class="fas fa-sitemap mr-2"></i>Entity-Relationship Diagram
+                    </h2>
+                    <p class="text-sage-100 text-sm mt-1">Interactive database schema visualization</p>
+                </div>
+                
+                <div class="p-6">
+                    <div class="erd-container">
+                        <div id="erdDiagram" style="width: 100%; height: 600px;"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Table Details -->
+    <section class="py-8 bg-sage-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-8">
+                <h2 class="text-2xl font-bold text-charcoal-900 mb-4">Table Definitions</h2>
+                <p class="text-lg text-charcoal-600">Detailed schema information for each database table</p>
+            </div>
+            
+            <div class="grid md:grid-cols-2 gap-6">
+                <!-- Products Table -->
+                <div class="table-card bg-white rounded-xl shadow-sm overflow-hidden">
+                    <div class="bg-sage-600 text-white px-6 py-4">
+                        <h3 class="text-lg font-semibold">
+                            <i class="fas fa-box mr-2"></i>products
+                        </h3>
+                        <p class="text-sage-100 text-sm mt-1">Master product catalog</p>
+                    </div>
+                    <div class="p-4">
+                        <table class="w-full text-sm">
+                            <thead class="bg-sage-50">
+                                <tr>
+                                    <th class="px-3 py-2 text-left font-medium text-charcoal-900">Column</th>
+                                    <th class="px-3 py-2 text-left font-medium text-charcoal-900">Type</th>
+                                    <th class="px-3 py-2 text-left font-medium text-charcoal-900">Constraints</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-sage-100">
+                                <tr><td class="px-3 py-2 text-charcoal-700">product_id</td><td class="px-3 py-2 text-charcoal-600">INT</td><td class="px-3 py-2 text-charcoal-600">PK, AUTO_INCREMENT</td></tr>
+                                <tr><td class="px-3 py-2 text-charcoal-700">sku</td><td class="px-3 py-2 text-charcoal-600">VARCHAR(50)</td><td class="px-3 py-2 text-charcoal-600">UNIQUE, NOT NULL</td></tr>
+                                <tr><td class="px-3 py-2 text-charcoal-700">product_name</td><td class="px-3 py-2 text-charcoal-600">VARCHAR(255)</td><td class="px-3 py-2 text-charcoal-600">NOT NULL</td></tr>
+                                <tr><td class="px-3 py-2 text-charcoal-700">base_currency</td><td class="px-3 py-2 text-charcoal-600">VARCHAR(3)</td><td class="px-3 py-2 text-charcoal-600">DEFAULT 'USD'</td></tr>
+                                <tr><td class="px-3 py-2 text-charcoal-700">standard_cost</td><td class="px-3 py-2 text-charcoal-600">DECIMAL(12,4)</td><td class="px-3 py-2 text-charcoal-600">NULL</td></tr>
+                                <tr><td class="px-3 py-2 text-charcoal-700">is_active</td><td class="px-3 py-2 text-charcoal-600">BOOLEAN</td><td class="px-3 py-2 text-charcoal-600">DEFAULT TRUE</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Warehouses Table -->
+                <div class="table-card bg-white rounded-xl shadow-sm overflow-hidden">
+                    <div class="bg-sage-600 text-white px-6 py-4">
+                        <h3 class="text-lg font-semibold">
+                            <i class="fas fa-warehouse mr-2"></i>warehouses
+                        </h3>
+                        <p class="text-sage-100 text-sm mt-1">Warehouse locations</p>
+                    </div>
+                    <div class="p-4">
+                        <table class="w-full text-sm">
+                            <thead class="bg-sage-50">
+                                <tr>
+                                    <th class="px-3 py-2 text-left font-medium text-charcoal-900">Column</th>
+                                    <th class="px-3 py-2 text-left font-medium text-charcoal-900">Type</th>
+                                    <th class="px-3 py-2 text-left font-medium text-charcoal-900">Constraints</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-sage-100">
+                                <tr><td class="px-3 py-2 text-charcoal-700">warehouse_id</td><td class="px-3 py-2 text-charcoal-600">INT</td><td class="px-3 py-2 text-charcoal-600">PK, AUTO_INCREMENT</td></tr>
+                                <tr><td class="px-3 py-2 text-charcoal-700">warehouse_code</td><td class="px-3 py-2 text-charcoal-600">VARCHAR(10)</td><td class="px-3 py-2 text-charcoal-600">UNIQUE, NOT NULL</td></tr>
+                                <tr><td class="px-3 py-2 text-charcoal-700">warehouse_name</td><td class="px-3 py-2 text-charcoal-600">VARCHAR(100)</td><td class="px-3 py-2 text-charcoal-600">NOT NULL</td></tr>
+                                <tr><td class="px-3 py-2 text-charcoal-700">city</td><td class="px-3 py-2 text-charcoal-600">VARCHAR(100)</td><td class="px-3 py-2 text-charcoal-600">NULL</td></tr>
+                                <tr><td class="px-3 py-2 text-charcoal-700">country_code</td><td class="px-3 py-2 text-charcoal-600">VARCHAR(2)</td><td class="px-3 py-2 text-charcoal-600">NULL</td></tr>
+                                <tr><td class="px-3 py-2 text-charcoal-700">is_active</td><td class="px-3 py-2 text-charcoal-600">BOOLEAN</td><td class="px-3 py-2 text-charcoal-600">DEFAULT TRUE</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Inventory Layers Table -->
+                <div class="table-card bg-white rounded-xl shadow-sm overflow-hidden">
+                    <div class="bg-sage-600 text-white px-6 py-4">
+                        <h3 class="text-lg font-semibold">
+                            <i class="fas fa-layer-group mr-2"></i>inventory_layers
+                        </h3>
+                        <p class="text-sage-100 text-sm mt-1">FIFO cost layer tracking</p>
+                    </div>
+                    <div class="p-4">
+                        <table class="w-full text-sm">
+                            <thead class="bg-sage-50">
+                                <tr>
+                                    <th class="px-3 py-2 text-left font-medium text-charcoal-900">Column</th>
+                                    <th class="px-3 py-2 text-left font-medium text-charcoal-900">Type</th>
+                                    <th class="px-3 py-2 text-left font-medium text-charcoal-900">Constraints</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-sage-100">
+                                <tr><td class="px-3 py-2 text-charcoal-700">layer_id</td><td class="px-3 py-2 text-charcoal-600">INT</td><td class="px-3 py-2 text-charcoal-600">PK, AUTO_INCREMENT</td></tr>
+                                <tr><td class="px-3 py-2 text-charcoal-700">product_id</td><td class="px-3 py-2 text-charcoal-600">INT</td><td class="px-3 py-2 text-charcoal-600">FK → products</td></tr>
+                                <tr><td class="px-3 py-2 text-charcoal-700">warehouse_id</td><td class="px-3 py-2 text-charcoal-600">INT</td><td class="px-3 py-2 text-charcoal-600">FK → warehouses</td></tr>
+                                <tr><td class="px-3 py-2 text-charcoal-700">receipt_date</td><td class="px-3 py-2 text-charcoal-600">DATE</td><td class="px-3 py-2 text-charcoal-600">NOT NULL</td></tr>
+                                <tr><td class="px-3 py-2 text-charcoal-700">quantity_received</td><td class="px-3 py-2 text-charcoal-600">DECIMAL(12,4)</td><td class="px-3 py-2 text-charcoal-600">NOT NULL</td></tr>
+                                <tr><td class="px-3 py-2 text-charcoal-700">quantity_remaining</td><td class="px-3 py-2 text-charcoal-600">DECIMAL(12,4)</td><td class="px-3 py-2 text-charcoal-600">NOT NULL</td></tr>
+                                <tr><td class="px-3 py-2 text-charcoal-700">unit_cost</td><td class="px-3 py-2 text-charcoal-600">DECIMAL(12,4)</td><td class="px-3 py-2 text-charcoal-600">NOT NULL</td></tr>
+                                <tr><td class="px-3 py-2 text-charcoal-700">currency_code</td><td class="px-3 py-2 text-charcoal-600">VARCHAR(3)</td><td class="px-3 py-2 text-charcoal-600">NOT NULL</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Transactions Table -->
+                <div class="table-card bg-white rounded-xl shadow-sm overflow-hidden">
+                    <div class="bg-sage-600 text-white px-6 py-4">
+                        <h3 class="text-lg font-semibold">
+                            <i class="fas fa-exchange-alt mr-2"></i>inventory_transactions
+                        </h3>
+                        <p class="text-sage-100 text-sm mt-1">Transaction history</p>
+                    </div>
+                    <div class="p-4">
+                        <table class="w-full text-sm">
+                            <thead class="bg-sage-50">
+                                <tr>
+                                    <th class="px-3 py-2 text-left font-medium text-charcoal-900">Column</th>
+                                    <th class="px-3 py-2 text-left font-medium text-charcoal-900">Type</th>
+                                    <th class="px-3 py-2 text-left font-medium text-charcoal-900">Constraints</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-sage-100">
+                                <tr><td class="px-3 py-2 text-charcoal-700">transaction_id</td><td class="px-3 py-2 text-charcoal-600">INT</td><td class="px-3 py-2 text-charcoal-600">PK, AUTO_INCREMENT</td></tr>
+                                <tr><td class="px-3 py-2 text-charcoal-700">product_id</td><td class="px-3 py-2 text-charcoal-600">INT</td><td class="px-3 py-2 text-charcoal-600">FK → products</td></tr>
+                                <tr><td class="px-3 py-2 text-charcoal-700">warehouse_id</td><td class="px-3 py-2 text-charcoal-600">INT</td><td class="px-3 py-2 text-charcoal-600">FK → warehouses</td></tr>
+                                <tr><td class="px-3 py-2 text-charcoal-700">transaction_type</td><td class="px-3 py-2 text-charcoal-600">ENUM</td><td class="px-3 py-2 text-charcoal-600">'IN', 'OUT'</td></tr>
+                                <tr><td class="px-3 py-2 text-charcoal-700">movement_type</td><td class="px-3 py-2 text-charcoal-600">ENUM</td><td class="px-3 py-2 text-charcoal-600">PURCHASE, SALE, etc.</td></tr>
+                                <tr><td class="px-3 py-2 text-charcoal-700">quantity</td><td class="px-3 py-2 text-charcoal-600">DECIMAL(12,4)</td><td class="px-3 py-2 text-charcoal-600">NOT NULL</td></tr>
+                                <tr><td class="px-3 py-2 text-charcoal-700">total_cost</td><td class="px-3 py-2 text-charcoal-600">DECIMAL(14,4)</td><td class="px-3 py-2 text-charcoal-600">NULL</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Key Relationships -->
+    <section class="py-8 bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-8">
+                <h2 class="text-2xl font-bold text-charcoal-900 mb-4">Key Relationships</h2>
+                <p class="text-lg text-charcoal-600">Important connections between tables</p>
+            </div>
+            
+            <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+                <div class="bg-sage-50 p-6 rounded-xl text-center">
+                    <div class="text-sage-600 text-3xl mb-4">
+                        <i class="fas fa-link"></i>
+                    </div>
+                    <h3 class="text-lg font-semibold text-charcoal-900 mb-2">Products → Layers</h3>
+                    <p class="text-charcoal-600 text-sm">One product can have multiple FIFO layers</p>
+                    <div class="mt-3 text-xs text-sage-600">1:N Relationship</div>
+                </div>
+                
+                <div class="bg-sage-50 p-6 rounded-xl text-center">
+                    <div class="text-sage-600 text-3xl mb-4">
+                        <i class="fas fa-warehouse"></i>
+                    </div>
+                    <h3 class="text-lg font-semibold text-charcoal-900 mb-2">Warehouses → Layers</h3>
+                    <p class="text-charcoal-600 text-sm">Each warehouse maintains separate FIFO layers</p>
+                    <div class="mt-3 text-xs text-sage-600">1:N Relationship</div>
+                </div>
+                
+                <div class="bg-sage-50 p-6 rounded-xl text-center">
+                    <div class="text-sage-600 text-3xl mb-4">
+                        <i class="fas fa-exchange-alt"></i>
+                    </div>
+                    <h3 class="text-lg font-semibold text-charcoal-900 mb-2">Products → Transactions</h3>
+                    <p class="text-charcoal-600 text-sm">Complete transaction history per product</p>
+                    <div class="mt-3 text-xs text-sage-600">1:N Relationship</div>
+                </div>
+                
+                <div class="bg-sage-50 p-6 rounded-xl text-center">
+                    <div class="text-sage-600 text-3xl mb-4">
+                        <i class="fas fa-layer-group"></i>
+                    </div>
+                    <h3 class="text-lg font-semibold text-charcoal-900 mb-2">Layers → Transactions</h3>
+                    <p class="text-charcoal-600 text-sm">Track which layers were consumed in sales</p>
+                    <div class="mt-3 text-xs text-sage-600">1:N Relationship</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-charcoal-900 text-white py-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center">
+                <div class="flex items-center justify-center mb-4">
+                    <i class="fas fa-warehouse text-sage-400 text-2xl mr-3"></i>
+                    <span class="text-xl font-semibold">FIFO Inventory System</span>
+                </div>
+                <p class="text-charcoal-300 mb-4">Complete implementation guide for modern inventory accounting</p>
+                <p class="text-sm text-charcoal-400">
+                    © 2024 FIFO Inventory Accounting System Guide. Built for developers and business analysts.
+                </p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Create ERD visualization using Plotly
+        function createERD() {
+            // Define nodes (tables)
+            const nodes = [
+                // Products table
+                {
+                    x: [1], y: [3],
+                    text: ['products<br><small>product_id (PK)<br>sku<br>product_name<br>base_currency<br>standard_cost</small>'],
+                    mode: 'markers+text',
+                    marker: { size: 120, color: '#5c755c' },
+                    textposition: 'middle center',
+                    textfont: { color: 'white', size: 12 },
+                    hoverinfo: 'none',
+                    name: 'products'
+                },
+                // Warehouses table
+                {
+                    x: [3], y: [3],
+                    text: ['warehouses<br><small>warehouse_id (PK)<br>warehouse_code<br>warehouse_name<br>city<br>country_code</small>'],
+                    mode: 'markers+text',
+                    marker: { size: 120, color: '#7a927a' },
+                    textposition: 'middle center',
+                    textfont: { color: 'white', size: 12 },
+                    hoverinfo: 'none',
+                    name: 'warehouses'
+                },
+                // Inventory Layers table
+                {
+                    x: [2], y: [2],
+                    text: ['inventory_layers<br><small>layer_id (PK)<br>product_id (FK)<br>warehouse_id (FK)<br>receipt_date<br>quantity_remaining<br>unit_cost</small>'],
+                    mode: 'markers+text',
+                    marker: { size: 140, color: '#495d49' },
+                    textposition: 'middle center',
+                    textfont: { color: 'white', size: 12 },
+                    hoverinfo: 'none',
+                    name: 'inventory_layers'
+                },
+                // Transactions table
+                {
+                    x: [2], y: [1],
+                    text: ['inventory_transactions<br><small>transaction_id (PK)<br>product_id (FK)<br>warehouse_id (FK)<br>transaction_type<br>quantity<br>total_cost</small>'],
+                    mode: 'markers+text',
+                    marker: { size: 140, color: '#a3b2a3' },
+                    textposition: 'middle center',
+                    textfont: { color: 'white', size: 12 },
+                    hoverinfo: 'none',
+                    name: 'inventory_transactions'
+                },
+                // Currencies table
+                {
+                    x: [4], y: [2.5],
+                    text: ['currencies<br><small>currency_code (PK)<br>currency_name<br>symbol<br>decimal_places</small>'],
+                    mode: 'markers+text',
+                    marker: { size: 100, color: '#c7d0c7' },
+                    textposition: 'middle center',
+                    textfont: { color: 'white', size: 12 },
+                    hoverinfo: 'none',
+                    name: 'currencies'
+                }
+            ];
+
+            // Define edges (relationships)
+            const edges = [
+                // Products to Inventory Layers
+                {
+                    x: [1, 2], y: [3, 2],
+                    mode: 'lines',
+                    line: { color: '#5c755c', width: 2 },
+                    hoverinfo: 'none',
+                    showlegend: false
+                },
+                // Warehouses to Inventory Layers
+                {
+                    x: [3, 2], y: [3, 2],
+                    mode: 'lines',
+                    line: { color: '#5c755c', width: 2 },
+                    hoverinfo: 'none',
+                    showlegend: false
+                },
+                // Products to Transactions
+                {
+                    x: [1, 2], y: [3, 1],
+                    mode: 'lines',
+                    line: { color: '#7a927a', width: 2 },
+                    hoverinfo: 'none',
+                    showlegend: false
+                },
+                // Warehouses to Transactions
+                {
+                    x: [3, 2], y: [3, 1],
+                    mode: 'lines',
+                    line: { color: '#7a927a', width: 2 },
+                    hoverinfo: 'none',
+                    showlegend: false
+                },
+                // Inventory Layers to Transactions
+                {
+                    x: [2, 2], y: [2, 1],
+                    mode: 'lines',
+                    line: { color: '#a3b2a3', width: 2, dash: 'dot' },
+                    hoverinfo: 'none',
+                    showlegend: false
+                }
+            ];
+
+            const data = [...nodes, ...edges];
+
+            const layout = {
+                showlegend: false,
+                xaxis: { visible: false, range: [0.5, 4.5] },
+                yaxis: { visible: false, range: [0.5, 3.5] },
+                margin: { l: 20, r: 20, t: 20, b: 20 },
+                plot_bgcolor: 'rgba(0,0,0,0)',
+                paper_bgcolor: 'rgba(0,0,0,0)',
+                annotations: [
+                    {
+                        x: 1.5, y: 2.5,
+                        text: '1:N',
+                        showarrow: false,
+                        font: { size: 10, color: '#5c755c' }
+                    },
+                    {
+                        x: 2.5, y: 2.5,
+                        text: '1:N',
+                        showarrow: false,
+                        font: { size: 10, color: '#5c755c' }
+                    },
+                    {
+                        x: 1.5, y: 2,
+                        text: '1:N',
+                        showarrow: false,
+                        font: { size: 10, color: '#7a927a' }
+                    },
+                    {
+                        x: 2.5, y: 2,
+                        text: '1:N',
+                        showarrow: false,
+                        font: { size: 10, color: '#7a927a' }
+                    }
+                ]
+            };
+
+            const config = {
+                displayModeBar: false,
+                responsive: true
+            };
+
+            Plotly.newPlot('erdDiagram', data, layout, config);
+        }
+
+        // Initialize ERD when page loads
+        window.addEventListener('load', createERD);
+    </script>
+</body>
+</html>

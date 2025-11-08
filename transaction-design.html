@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Transaction Design - FIFO Inventory Accounting System</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        'sans': ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                    colors: {
+                        'sage': {
+                            50: '#f6f7f6',
+                            100: '#e3e7e3',
+                            200: '#c7d0c7',
+                            300: '#a3b2a3',
+                            400: '#7a927a',
+                            500: '#5c755c',
+                            600: '#495d49',
+                            700: '#3d4d3d',
+                            800: '#344134',
+                            900: '#2d372d',
+                        },
+                        'charcoal': {
+                            50: '#f6f6f6',
+                            100: '#e7e7e7',
+                            200: '#d1d1d1',
+                            300: '#b0b0b0',
+                            400: '#888888',
+                            500: '#6d6d6d',
+                            600: '#5d5d5d',
+                            700: '#4f4f4f',
+                            800: '#454545',
+                            900: '#3d3d3d',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .nav-link {
+            position: relative;
+            transition: color 0.3s ease;
+        }
+        .nav-link:hover {
+            color: #5c755c;
+        }
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background-color: #5c755c;
+            transition: width 0.3s ease;
+        }
+        .nav-link:hover::after {
+            width: 100%;
+        }
+        .flow-card {
+            transition: all 0.3s ease;
+        }
+        .flow-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1);
+        }
+        .code-block {
+            background: #1a1a1a;
+            color: #e5e5e5;
+            border-radius: 8px;
+            padding: 1rem;
+            font-family: 'Courier New', monospace;
+            font-size: 0.875rem;
+            line-height: 1.5;
+            overflow-x: auto;
+        }
+        .python-keyword { color: #ff6b6b; }
+        .python-string { color: #4ecdc4; }
+        .python-comment { color: #95a5a6; }
+        .python-function { color: #f39c12; }
+    </style>
+</head>
+<body class="bg-sage-50 font-sans">
+    <!-- Navigation -->
+    <nav class="bg-white shadow-sm sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center">
+                    <a href="index.html" class="flex items-center">
+                        <i class="fas fa-warehouse text-sage-600 text-2xl mr-3"></i>
+                        <span class="text-xl font-semibold text-charcoal-800">FIFO Inventory System</span>
+                    </a>
+                </div>
+                <div class="hidden md:flex space-x-8">
+                    <a href="index.html" class="nav-link text-charcoal-600 hover:text-sage-600">Home</a>
+                    <a href="core-concepts.html" class="nav-link text-charcoal-600 hover:text-sage-600">Core Concepts</a>
+                    <a href="data-modeling.html" class="nav-link text-charcoal-600 hover:text-sage-600">Data Modeling</a>
+                    <a href="transaction-design.html" class="nav-link text-sage-600 font-medium">Transaction Design</a>
+                    <a href="stock-flow-reporting.html" class="nav-link text-charcoal-600 hover:text-sage-600">Reporting</a>
+                    <a href="implementation-guide.html" class="nav-link text-charcoal-600 hover:text-sage-600">Implementation</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="bg-gradient-to-r from-sage-100 to-sage-200 py-16">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center">
+                <h1 class="text-4xl font-bold text-charcoal-900 mb-4">Transaction Design & FIFO Logic</h1>
+                <p class="text-xl text-charcoal-600 max-w-3xl mx-auto">
+                    Implementing robust FIFO transaction processing with multi-warehouse, multi-currency support and comprehensive business rule enforcement.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- FIFO Processing Overview -->
+    <section class="py-16 bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl font-bold text-charcoal-900 mb-4">FIFO Processing Workflow</h2>
+                <p class="text-lg text-charcoal-600">Understanding the core logic behind FIFO inventory transactions</p>
+            </div>
+            
+            <div class="grid lg:grid-cols-3 gap-8">
+                <div class="flow-card bg-sage-50 p-8 rounded-xl">
+                    <div class="text-sage-600 text-4xl mb-6 text-center">
+                        <i class="fas fa-arrow-down"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold text-charcoal-900 mb-4 text-center">Inbound Processing</h3>
+                    <div class="space-y-3">
+                        <div class="flex items-center">
+                            <div class="bg-sage-600 text-white rounded-full w-6 h-6 flex items-center justify-center text-xs font-bold mr-3">1</div>
+                            <span class="text-charcoal-700 text-sm">Create new inventory layer</span>
+                        </div>
+                        <div class="flex items-center">
+                            <div class="bg-sage-600 text-white rounded-full w-6 h-6 flex items-center justify-center text-xs font-bold mr-3">2</div>
+                            <span class="text-charcoal-700 text-sm">Record cost and currency</span>
+                        </div>
+                        <div class="flex items-center">
+                            <div class="bg-sage-600 text-white rounded-full w-6 h-6 flex items-center justify-center text-xs font-bold mr-3">3</div>
+                            <span class="text-charcoal-700 text-sm">Update warehouse stock</span>
+                        </div>
+                        <div class="flex items-center">
+                            <div class="bg-sage-600 text-white rounded-full w-6 h-6 flex items-center justify-center text-xs font-bold mr-3">4</div>
+                            <span class="text-charcoal-700 text-sm">Log transaction audit</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="flow-card bg-sage-50 p-8 rounded-xl">
+                    <div class="text-sage-600 text-4xl mb-6 text-center">
+                        <i class="fas fa-cogs"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold text-charcoal-900 mb-4 text-center">FIFO Logic Engine</h3>
+                    <div class="space-y-3">
+                        <div class="flex items-center">
+                            <div class="bg-sage-600 text-white rounded-full w-6 h-6 flex items-center justify-center text-xs font-bold mr-3">1</div>
+                            <span class="text-charcoal-700 text-sm">Identify oldest active layers</span>
+                        </div>
+                        <div class="flex items-center">
+                            <div class="bg-sage-600 text-white rounded-full w-6 h-6 flex items-center justify-center text-xs font-bold mr-3">2</div>
+                            <span class="text-charcoal-700 text-sm">Calculate consumption sequence</span>
+                        </div>
+                        <div class="flex items-center">
+                            <div class="bg-sage-600 text-white rounded-full w-6 h-6 flex items-center justify-center text-xs font-bold mr-3">3</div>
+                            <span class="text-charcoal-700 text-sm">Apply multi-currency conversion</span>
+                        </div>
+                        <div class="flex items-center">
+                            <div class="bg-sage-600 text-white rounded-full w-6 h-6 flex items-center justify-center text-xs font-bold mr-3">4</div>
+                            <span class="text-charcoal-700 text-sm">Update layer quantities</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="flow-card bg-sage-50 p-8 rounded-xl">
+                    <div class="text-sage-600 text-4xl mb-6 text-center">
+                        <i class="fas fa-arrow-up"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold text-charcoal-900 mb-4 text-center">Outbound Processing</h3>
+                    <div class="space-y-3">
+                        <div class="flex items-center">
+                            <div class="bg-sage-600 text-white rounded-full w-6 h-6 flex items-center justify-center text-xs font-bold mr-3">1</div>
+                            <span class="text-charcoal-700 text-sm">Validate stock availability</span>
+                        </div>
+                        <div class="flex items-center">
+                            <div class="bg-sage-600 text-white rounded-full w-6 h-6 flex items-center justify-center text-xs font-bold mr-3">2</div>
+                            <span class="text-charcoal-700 text-sm">Consume FIFO layers</span>
+                        </div>
+                        <div class="flex items-center">
+                            <div class="bg-sage-600 text-white rounded-full w-6 h-6 flex items-center justify-center text-xs font-bold mr-3">3</div>
+                            <span class="text-charcoal-700 text-sm">Calculate actual COGS</span>
+                        </div>
+                        <div class="flex items-center">
+                            <div class="bg-sage-600 text-white rounded-full w-6 h-6 flex items-center justify-center text-xs font-bold mr-3">4</div>
+                            <span class="text-charcoal-700 text-sm">Record transaction details</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FIFO Logic Implementation -->
+    <section class="py-16 bg-sage-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl font-bold text-charcoal-900 mb-4">FIFO Logic Implementation</h2>
+                <p class="text-lg text-charcoal-600">Core algorithms for processing inventory transactions</p>
+            </div>
+            
+            <div class="grid lg:grid-cols-2 gap-8">
+                <div class="bg-white p-8 rounded-xl shadow-sm">
+                    <h3 class="text-xl font-semibold text-charcoal-900 mb-6">
+                        <i class="fas fa-download text-sage-600 mr-2"></i>Inbound Transaction Logic
+                    </h3>
+                    <div class="code-block text-xs">
+<span class="python-keyword">def</span> <span class="python-function">process_inbound_transaction</span>(self, product_id, warehouse_id, quantity, unit_cost, currency_code, movement_type):
+    <span class="python-comment">"""Process inbound inventory transaction"""</span>
+    
+    <span class="python-comment"># Validate input parameters</span>
+    <span class="python-keyword">if</span> quantity <= 0:
+        <span class="python-keyword">raise</span> ValueError(<span class="python-string">"Quantity must be positive"</span>)
+    
+    <span class="python-comment"># Get exchange rate if different from base currency</span>
+    exchange_rate = self.get_exchange_rate(currency_code, self.base_currency)
+    base_cost = unit_cost * exchange_rate
+    
+    <span class="python-comment"># Create new inventory layer</span>
+    layer_id = self.create_inventory_layer(
+        product_id=product_id,
+        warehouse_id=warehouse_id,
+        quantity_received=quantity,
+        quantity_remaining=quantity,
+        unit_cost=base_cost,
+        currency_code=currency_code,
+        exchange_rate=exchange_rate,
+        source_type=movement_type
+    )
+    
+    <span class="python-comment"># Log transaction</span>
+    self.log_transaction(
+        product_id=product_id,
+        warehouse_id=warehouse_id,
+        transaction_type=<span class="python-string">'IN'</span>,
+        movement_type=movement_type,
+        quantity=quantity,
+        unit_cost=base_cost,
+        layer_id=layer_id
+    )
+    
+    <span class="python-keyword">return</span> layer_id
+                    </div>
+                </div>
+                
+                <div class="bg-white p-8 rounded-xl shadow-sm">
+                    <h3 class="text-xl font-semibold text-charcoal-900 mb-6">
+                        <i class="fas fa-upload text-sage-600 mr-2"></i>Outbound Transaction Logic
+                    </h3>
+                    <div class="code-block text-xs">
+<span class="python-keyword">def</span> <span class="python-function">process_outbound_transaction</span>(self, product_id, warehouse_id, quantity_needed, movement_type):
+    <span class="python-comment">"""Process outbound transaction using FIFO logic"""</span>
+    
+    <span class="python-comment"># Validate stock availability</span>
+    available_stock = self.get_available_stock(product_id, warehouse_id)
+    <span class="python-keyword">if</span> available_stock < quantity_needed:
+        <span class="python-keyword">raise</span> InsufficientStockError(<span class="python-string">f"Insufficient stock. Available: {available_stock}"</span>)
+    
+    <span class="python-comment"># Get FIFO layers in chronological order</span>
+    fifo_layers = self.get_fifo_layers(product_id, warehouse_id)
+    
+    remaining_to_consume = quantity_needed
+    total_cost = 0
+    consumed_layers = []
+    
+    <span class="python-keyword">for</span> layer <span class="python-keyword">in</span> fifo_layers:
+        <span class="python-keyword">if</span> remaining_to_consume <= 0:
+            <span class="python-keyword">break</span>
+        
+        <span class="python-comment"># Calculate consumption from this layer</span>
+        consume_from_layer = min(remaining_to_consume, layer.quantity_remaining)
+        layer_cost = consume_from_layer * layer.unit_cost
+        
+        <span class="python-comment"># Update layer and record consumption</span>
+        self.update_layer_quantity(layer.layer_id, layer.quantity_remaining - consume_from_layer)
+        
+        remaining_to_consume -= consume_from_layer
+        total_cost += layer_cost
+        consumed_layers.append({
+            <span class="python-string">'layer_id'</span>: layer.layer_id,
+            <span class="python-string">'quantity'</span>: consume_from_layer,
+            <span class="python-string">'cost'</span>: layer_cost
+        })
+    
+    <span class="python-comment"># Log outbound transaction</span>
+    transaction_id = self.log_transaction(
+        product_id=product_id,
+        warehouse_id=warehouse_id,
+        transaction_type=<span class="python-string">'OUT'</span>,
+        movement_type=movement_type,
+        quantity=quantity_needed,
+        total_cost=total_cost,
+        consumed_layers=consumed_layers
+    )
+    
+    <span class="python-keyword">return</span> {
+        <span class="python-string">'transaction_id'</span>: transaction_id,
+        <span class="python-string">'total_cost'</span>: total_cost,
+        <span class="python-string">'consumed_layers'</span>: consumed_layers
+    }
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Multi-Warehouse Logic -->
+    <section class="py-16 bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl font-bold text-charcoal-900 mb-4">Multi-Warehouse Considerations</h2>
+                <p class="text-lg text-charcoal-600">Managing FIFO logic across multiple warehouse locations</p>
+            </div>
+            
+            <div class="grid md:grid-cols-3 gap-8">
+                <div class="bg-sage-50 p-6 rounded-xl">
+                    <div class="text-sage-600 text-3xl mb-4">
+                        <i class="fas fa-warehouse"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold text-charcoal-900 mb-3">Independent FIFO</h3>
+                    <p class="text-charcoal-600">Each warehouse maintains its own FIFO layers and cost calculations, ensuring accurate local inventory valuation.</p>
+                </div>
+                
+                <div class="bg-sage-50 p-6 rounded-xl">
+                    <div class="text-sage-600 text-3xl mb-4">
+                        <i class="fas fa-exchange-alt"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold text-charcoal-900 mb-3">Transfer Logic</h3>
+                    <p class="text-charcoal-600">Warehouse transfers consume FIFO layers from source and create new layers at destination with proper cost tracking.</p>
+                </div>
+                
+                <div class="bg-sage-50 p-6 rounded-xl">
+                    <div class="text-sage-600 text-3xl mb-4">
+                        <i class="fas fa-chart-bar"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold text-charcoal-900 mb-3">Consolidated Reporting</h3>
+                    <p class="text-charcoal-600">Cross-warehouse reporting aggregates FIFO costs while maintaining individual warehouse accuracy.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Transaction Validation -->
+    <section class="py-16 bg-sage-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl font-bold text-charcoal-900 mb-4">Transaction Validation Rules</h2>
+                <p class="text-lg text-charcoal-600">Ensuring data integrity and business rule compliance</p>
+            </div>
+            
+            <div class="grid md:grid-cols-2 gap-8">
+                <div class="bg-white p-8 rounded-xl shadow-sm">
+                    <h3 class="text-xl font-semibold text-charcoal-900 mb-6">
+                        <i class="fas fa-check-circle text-sage-600 mr-2"></i>Validation Checks
+                    </h3>
+                    <div class="space-y-4">
+                        <div class="flex items-start">
+                            <div class="bg-green-100 text-green-600 rounded-full w-6 h-6 flex items-center justify-center text-xs font-bold mr-3 mt-0.5">✓</div>
+                            <div>
+                                <strong class="text-charcoal-900">Stock Availability:</strong>
+                                <p class="text-charcoal-600 text-sm">Verify sufficient inventory before processing outbound transactions</p>
+                            </div>
+                        </div>
+                        <div class="flex items-start">
+                            <div class="bg-green-100 text-green-600 rounded-full w-6 h-6 flex items-center justify-center text-xs font-bold mr-3 mt-0.5">✓</div>
+                            <div>
+                                <strong class="text-charcoal-900">Currency Validation:</strong>
+                                <p class="text-charcoal-600 text-sm">Ensure valid currency codes and exchange rates</p>
+                            </div>
+                        </div>
+                        <div class="flex items-start">
+                            <div class="bg-green-100 text-green-600 rounded-full w-6 h-6 flex items-center justify-center text-xs font-bold mr-3 mt-0.5">✓</div>
+                            <div>
+                                <strong class="text-charcoal-900">Quantity Integrity:</strong>
+                                <p class="text-charcoal-600 text-sm">Prevent negative quantities and enforce precision rules</p>
+                            </div>
+                        </div>
+                        <div class="flex items-start">
+                            <div class="bg-green-100 text-green-600 rounded-full w-6 h-6 flex items-center justify-center text-xs font-bold mr-3 mt-0.5">✓</div>
+                            <div>
+                                <strong class="text-charcoal-900">Layer Consistency:</strong>
+                                <p class="text-charcoal-600 text-sm">Maintain FIFO layer integrity during concurrent transactions</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="bg-white p-8 rounded-xl shadow-sm">
+                    <h3 class="text-xl font-semibold text-charcoal-900 mb-6">
+                        <i class="fas fa-exclamation-triangle text-amber-600 mr-2"></i>Error Handling
+                    </h3>
+                    <div class="space-y-4">
+                        <div class="flex items-start">
+                            <div class="bg-amber-100 text-amber-600 rounded-full w-6 h-6 flex items-center justify-center text-xs font-bold mr-3 mt-0.5">!</div>
+                            <div>
+                                <strong class="text-charcoal-900">Insufficient Stock:</strong>
+                                <p class="text-charcoal-600 text-sm">Clear error messages with available quantity information</p>
+                            </div>
+                        </div>
+                        <div class="flex items-start">
+                            <div class="bg-amber-100 text-amber-600 rounded-full w-6 h-6 flex items-center justify-center text-xs font-bold mr-3 mt-0.5">!</div>
+                            <div>
+                                <strong class="text-charcoal-900">Invalid Costs:</strong>
+                                <p class="text-charcoal-600 text-sm">Validation for negative or zero costs in inbound transactions</p>
+                            </div>
+                        </div>
+                        <div class="flex items-start">
+                            <div class="bg-amber-100 text-amber-600 rounded-full w-6 h-6 flex items-center justify-center text-xs font-bold mr-3 mt-0.5">!</div>
+                            <div>
+                                <strong class="text-charcoal-900">Concurrent Access:</strong>
+                                <p class="text-charcoal-600 text-sm">Handle race conditions with proper locking mechanisms</p>
+                            </div>
+                        </div>
+                        <div class="flex items-start">
+                            <div class="bg-amber-100 text-amber-600 rounded-full w-6 h-6 flex items-center justify-center text-xs font-bold mr-3 mt-0.5">!</div>
+                            <div>
+                                <strong class="text-charcoal-900">Data Integrity:</strong>
+                                <p class="text-charcoal-600 text-sm">Rollback transactions on any validation failure</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Performance Optimization -->
+    <section class="py-16 bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl font-bold text-charcoal-900 mb-4">Performance Optimization</h2>
+                <p class="text-lg text-charcoal-600">Ensuring efficient FIFO processing at scale</p>
+            </div>
+            
+            <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+                <div class="bg-sage-50 p-6 rounded-xl text-center">
+                    <div class="text-sage-600 text-3xl mb-4">
+                        <i class="fas fa-database"></i>
+                    </div>
+                    <h3 class="text-lg font-semibold text-charcoal-900 mb-2">Database Indexing</h3>
+                    <p class="text-charcoal-600 text-sm">Strategic indexes on (product_id, warehouse_id, receipt_date) for fast FIFO layer retrieval</p>
+                </div>
+                
+                <div class="bg-sage-50 p-6 rounded-xl text-center">
+                    <div class="text-sage-600 text-3xl mb-4">
+                        <i class="fas fa-layer-group"></i>
+                    </div>
+                    <h3 class="text-lg font-semibold text-charcoal-900 mb-2">Layer Management</h3>
+                    <p class="text-charcoal-600 text-sm">Archive completed layers and maintain only active layers in primary processing</p>
+                </div>
+                
+                <div class="bg-sage-50 p-6 rounded-xl text-center">
+                    <div class="text-sage-600 text-3xl mb-4">
+                        <i class="fas fa-lock"></i>
+                    </div>
+                    <h3 class="text-lg font-semibold text-charcoal-900 mb-2">Concurrent Access</h3>
+                    <p class="text-charcoal-600 text-sm">Row-level locking and optimistic concurrency control for high-volume operations</p>
+                </div>
+                
+                <div class="bg-sage-50 p-6 rounded-xl text-center">
+                    <div class="text-sage-600 text-3xl mb-4">
+                        <i class="fas fa-memory"></i>
+                    </div>
+                    <h3 class="text-lg font-semibold text-charcoal-900 mb-2">Caching Strategy</h3>
+                    <p class="text-charcoal-600 text-sm">Cache frequently accessed exchange rates and product information</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Navigation to Next Section -->
+    <section class="py-12 bg-sage-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <h3 class="text-2xl font-semibold text-charcoal-900 mb-4">Ready for comprehensive reporting?</h3>
+            <p class="text-lg text-charcoal-600 mb-8">Learn about stock flow reporting and gross profit analysis</p>
+            <a href="stock-flow-reporting.html" class="inline-flex items-center bg-sage-600 text-white px-8 py-3 rounded-lg font-medium hover:bg-sage-700 transition-colors">
+                Continue to Reporting
+                <i class="fas fa-arrow-right ml-2"></i>
+            </a>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-charcoal-900 text-white py-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center">
+                <div class="flex items-center justify-center mb-4">
+                    <i class="fas fa-warehouse text-sage-400 text-2xl mr-3"></i>
+                    <span class="text-xl font-semibold">FIFO Inventory System</span>
+                </div>
+                <p class="text-charcoal-300 mb-4">Complete implementation guide for modern inventory accounting</p>
+                <p class="text-sm text-charcoal-400">
+                    © 2024 FIFO Inventory Accounting System Guide. Built for developers and business analysts.
+                </p>
+            </div>
+        </div>
+    </footer>
+</body>
+</html>

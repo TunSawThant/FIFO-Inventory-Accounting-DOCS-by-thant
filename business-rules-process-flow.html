@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Business Rules & Process Flow - FIFO Inventory System</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        'sans': ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                    colors: {
+                        'sage': {
+                            50: '#f6f7f6',
+                            100: '#e3e7e3',
+                            200: '#c7d0c7',
+                            300: '#a3b2a3',
+                            400: '#7a927a',
+                            500: '#5c755c',
+                            600: '#495d49',
+                            700: '#3d4d3d',
+                            800: '#344134',
+                            900: '#2d372d',
+                        },
+                        'charcoal': {
+                            50: '#f6f6f6',
+                            100: '#e7e7e7',
+                            200: '#d1d1d1',
+                            300: '#b0b0b0',
+                            400: '#888888',
+                            500: '#6d6d6d',
+                            600: '#5d5d5d',
+                            700: '#4f4f4f',
+                            800: '#454545',
+                            900: '#3d3d3d',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .nav-link {
+            position: relative;
+            transition: color 0.3s ease;
+        }
+        .nav-link:hover {
+            color: #5c755c;
+        }
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background-color: #5c755c;
+            transition: width 0.3s ease;
+        }
+        .nav-link:hover::after {
+            width: 100%;
+        }
+        .process-step {
+            transition: all 0.3s ease;
+        }
+        .process-step:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1);
+        }
+        .formula-box {
+            background: linear-gradient(135deg, #f6f7f6 0%, #e3e7e3 100%);
+            border-left: 4px solid #5c755c;
+        }
+        .example-box {
+            background: #f0fdf4;
+            border: 1px solid #bbf7d0;
+        }
+    </style>
+</head>
+<body class="bg-sage-50 font-sans">
+    <!-- Navigation -->
+    <nav class="bg-white shadow-sm sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center">
+                    <a href="index.html" class="flex items-center">
+                        <i class="fas fa-warehouse text-sage-600 text-2xl mr-3"></i>
+                        <span class="text-xl font-semibold text-charcoal-800">FIFO Inventory System</span>
+                    </a>
+                </div>
+                <div class="hidden md:flex space-x-8">
+                    <a href="index.html" class="nav-link text-charcoal-600 hover:text-sage-600">Home</a>
+                    <a href="core-concepts.html" class="nav-link text-charcoal-600 hover:text-sage-600">Core Concepts</a>
+                    <a href="data-modeling.html" class="nav-link text-charcoal-600 hover:text-sage-600">Data Modeling</a>
+                    <a href="transaction-design.html" class="nav-link text-charcoal-600 hover:text-sage-600">Transaction Design</a>
+                    <a href="stock-flow-reporting.html" class="nav-link text-charcoal-600 hover:text-sage-600">Reporting</a>
+                    <a href="implementation-guide.html" class="nav-link text-charcoal-600 hover:text-sage-600">Implementation</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="bg-gradient-to-r from-sage-100 to-sage-200 py-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center">
+                <h1 class="text-3xl font-bold text-charcoal-900 mb-4">Business Rules & Process Flow</h1>
+                <p class="text-lg text-charcoal-600 max-w-2xl mx-auto">
+                    Complete specification of FIFO inventory business rules, end-to-end process flows, transaction handling, and stock transfer procedures with worked examples.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Business Rules Overview -->
+    <section class="py-8 bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-8">
+                <h2 class="text-2xl font-bold text-charcoal-900 mb-4">Core Business Rules</h2>
+                <p class="text-lg text-charcoal-600">Fundamental principles governing FIFO inventory operations</p>
+            </div>
+            
+            <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <div class="process-step bg-sage-50 p-6 rounded-xl">
+                    <div class="text-sage-600 text-3xl mb-4">
+                        <i class="fas fa-calendar-alt"></i>
+                    </div>
+                    <h3 class="text-lg font-semibold text-charcoal-900 mb-3">Chronological Processing</h3>
+                    <p class="text-charcoal-600 text-sm">Inventory layers are processed strictly by receipt date, ensuring oldest stock is consumed first.</p>
+                </div>
+                
+                <div class="process-step bg-sage-50 p-6 rounded-xl">
+                    <div class="text-sage-600 text-3xl mb-4">
+                        <i class="fas fa-balance-scale"></i>
+                    </div>
+                    <h3 class="text-lg font-semibold text-charcoal-900 mb-3">Cost Layer Integrity</h3>
+                    <p class="text-charcoal-600 text-sm">Each inventory receipt creates a distinct cost layer that must be tracked until fully consumed.</p>
+                </div>
+                
+                <div class="process-step bg-sage-50 p-6 rounded-xl">
+                    <div class="text-sage-600 text-3xl mb-4">
+                        <i class="fas fa-warehouse"></i>
+                    </div>
+                    <h3 class="text-lg font-semibold text-charcoal-900 mb-3">Warehouse Segregation</h3>
+                    <p class="text-charcoal-600 text-sm">FIFO logic applies independently to each warehouse location with separate cost layers.</p>
+                </div>
+                
+                <div class="process-step bg-sage-50 p-6 rounded-xl">
+                    <div class="text-sage-600 text-3xl mb-4">
+                        <i class="fas fa-coins"></i>
+                    </div>
+                    <h3 class="text-lg font-semibold text-charcoal-900 mb-3">Multi-Currency Tracking</h3>
+                    <p class="text-charcoal-600 text-sm">Inventory costs are tracked in original currency with exchange rate conversions for reporting.</p>
+                </div>
+                
+                <div class="process-step bg-sage-50 p-6 rounded-xl">
+                    <div class="text-sage-600 text-3xl mb-4">
+                        <i class="fas fa-shield-alt"></i>
+                    </div>
+                    <h3 class="text-lg font-semibold text-charcoal-900 mb-3">Data Integrity</h3>
+                    <p class="text-charcoal-600 text-sm">Total inventory value must equal sum of all active cost layers with comprehensive audit trails.</p>
+                </div>
+                
+                <div class="process-step bg-sage-50 p-6 rounded-xl">
+                    <div class="text-sage-600 text-3xl mb-4">
+                        <i class="fas fa-chart-line"></i>
+                    </div>
+                    <h3 class="text-lg font-semibold text-charcoal-900 mb-3">Profit Accuracy</h3>
+                    <p class="text-charcoal-600 text-sm">Gross profit calculated using actual FIFO costs for precise profitability analysis.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Transaction Types & Processing -->
+    <section class="py-8 bg-sage-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-8">
+                <h2 class="text-2xl font-bold text-charcoal-900 mb-4">Supported Transaction Types</h2>
+                <p class="text-lg text-charcoal-600">Complete inventory movement processing with FIFO logic</p>
+            </div>
+            
+            <div class="grid lg:grid-cols-2 gap-8">
+                <!-- Inbound Transactions -->
+                <div class="bg-white rounded-xl shadow-sm overflow-hidden">
+                    <div class="bg-green-600 text-white px-6 py-4">
+                        <h3 class="text-xl font-semibold">
+                            <i class="fas fa-arrow-down mr-2"></i>Inbound Transactions (IN)
+                        </h3>
+                        <p class="text-green-100 text-sm mt-1">Add inventory to the system</p>
+                    </div>
+                    <div class="p-6">
+                        <div class="space-y-4">
+                            <div class="border-l-4 border-green-500 pl-4">
+                                <h4 class="font-semibold text-charcoal-900">Purchase Receipts</h4>
+                                <p class="text-charcoal-600 text-sm">Record inventory purchases with cost tracking</p>
+                                <div class="text-xs text-charcoal-500 mt-1">Creates new FIFO layer with purchase cost</div>
+                            </div>
+                            
+                            <div class="border-l-4 border-green-500 pl-4">
+                                <h4 class="font-semibold text-charcoal-900">Production Receipts</h4>
+                                <p class="text-charcoal-600 text-sm">Record manufactured goods completion</p>
+                                <div class="text-xs text-charcoal-500 mt-1">Creates layer with production cost</div>
+                            </div>
+                            
+                            <div class="border-l-4 border-green-500 pl-4">
+                                <h4 class="font-semibold text-charcoal-900">Transfer Receipts</h4>
+                                <p class="text-charcoal-600 text-sm">Record inventory transfers from other warehouses</p>
+                                <div class="text-xs text-charcoal-500 mt-1">Creates layer with transfer cost</div>
+                            </div>
+                            
+                            <div class="border-l-4 border-green-500 pl-4">
+                                <h4 class="font-semibold text-charcoal-900">Return Receipts</h4>
+                                <p class="text-charcoal-600 text-sm">Process customer returns back to inventory</p>
+                                <div class="text-xs text-charcoal-500 mt-1">Creates layer with return valuation</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Outbound Transactions -->
+                <div class="bg-white rounded-xl shadow-sm overflow-hidden">
+                    <div class="bg-red-600 text-white px-6 py-4">
+                        <h3 class="text-xl font-semibold">
+                            <i class="fas fa-arrow-up mr-2"></i>Outbound Transactions (OUT)
+                        </h3>
+                        <p class="text-red-100 text-sm mt-1">Remove inventory from the system</p>
+                    </div>
+                    <div class="p-6">
+                        <div class="space-y-4">
+                            <div class="border-l-4 border-red-500 pl-4">
+                                <h4 class="font-semibold text-charcoal-900">Sales Shipments</h4>
+                                <p class="text-charcoal-600 text-sm">Process customer sales using FIFO costs</p>
+                                <div class="text-xs text-charcoal-500 mt-1">Consumes oldest FIFO layers first</div>
+                            </div>
+                            
+                            <div class="border-l-4 border-red-500 pl-4">
+                                <h4 class="font-semibold text-charcoal-900">Production Consumption</h4>
+                                <p class="text-charcoal-600 text-sm">Issue raw materials to production</p>
+                                <div class="text-xs text-charcoal-500 mt-1">Consumes FIFO layers for production</div>
+                            </div>
+                            
+                            <div class="border-l-4 border-red-500 pl-4">
+                                <h4 class="font-semibold text-charcoal-900">Transfer Shipments</h4>
+                                <p class="text-charcoal-600 text-sm">Send inventory to other warehouse locations</p>
+                                <div class="text-xs text-charcoal-500 mt-1">Consumes FIFO layers from source</div>
+                            </div>
+                            
+                            <div class="border-l-4 border-amber-500 pl-4">
+                                <h4 class="font-semibold text-charcoal-900">Adjustments</h4>
+                                <p class="text-charcoal-600 text-sm">Correct inventory quantities and values</p>
+                                <div class="text-xs text-charcoal-500 mt-1">Manual layer quantity/cost adjustments</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FIFO Process Flow -->
+    <section class="py-8 bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-8">
+                <h2 class="text-2xl font-bold text-charcoal-900 mb-4">FIFO Process Flow</h2>
+                <p class="text-lg text-charcoal-600">Step-by-step inventory transaction processing</p>
+            </div>
+            
+            <div class="bg-sage-50 rounded-2xl p-8">
+                <div class="grid md:grid-cols-4 gap-6">
+                    <div class="text-center">
+                        <div class="bg-sage-600 text-white rounded-full w-16 h-16 flex items-center justify-center text-xl font-bold mx-auto mb-4">1</div>
+                        <h3 class="text-lg font-semibold text-charcoal-900 mb-2">Transaction Validation</h3>
+                        <p class="text-charcoal-600 text-sm">Validate input parameters, check stock availability, verify business rules</p>
+                    </div>
+                    
+                    <div class="text-center">
+                        <div class="bg-sage-600 text-white rounded-full w-16 h-16 flex items-center justify-center text-xl font-bold mx-auto mb-4">2</div>
+                        <h3 class="text-lg font-semibold text-charcoal-900 mb-2">FIFO Layer Processing</h3>
+                        <p class="text-charcoal-600 text-sm">Identify layers in chronological order, process consumption, update quantities</p>
+                    </div>
+                    
+                    <div class="text-center">
+                        <div class="bg-sage-600 text-white rounded-full w-16 h-16 flex items-center justify-center text-xl font-bold mx-auto mb-4">3</div>
+                        <h3 class="text-lg font-semibold text-charcoal-900 mb-2">Cost Calculation</h3>
+                        <p class="text-charcoal-600 text-sm">Calculate actual COGS using FIFO costs, handle currency conversions</p>
+                    </div>
+                    
+                    <div class="text-center">
+                        <div class="bg-sage-600 text-white rounded-full w-16 h-16 flex items-center justify-center text-xl font-bold mx-auto mb-4">4</div>
+                        <h3 class="text-lg font-semibold text-charcoal-900 mb-2">Audit & Reporting</h3>
+                        <p class="text-charcoal-600 text-sm">Log transaction details, update reports, maintain audit trails</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- COGS Calculation Formulas -->
+    <section class="py-8 bg-sage-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-8">
+                <h2 class="text-2xl font-bold text-charcoal-900 mb-4">COGS Calculation Methods</h2>
+                <p class="text-lg text-charcoal-600">FIFO cost of goods sold formulas and examples</p>
+            </div>
+            
+            <div class="grid lg:grid-cols-2 gap-8">
+                <div class="formula-box p-6 rounded-xl">
+                    <h3 class="text-xl font-semibold text-charcoal-900 mb-4">
+                        <i class="fas fa-calculator text-sage-600 mr-2"></i>FIFO COGS Formula
+                    </h3>
+                    <div class="bg-white p-4 rounded-lg font-mono text-sm">
+                        <div class="text-charcoal-700 mb-2">For each sales transaction:</div>
+                        <div class="text-sage-700">
+                            COGS = Σ(Quantity_Consumed_from_Layer × Unit_Cost_of_Layer)<br><br>
+                            Where layers are processed in chronological order<br>
+                            (oldest receipt date first)
+                        </div>
+                    </div>
+                    
+                    <div class="mt-4">
+                        <h4 class="font-semibold text-charcoal-900 mb-2">Multi-Currency Adjustment:</h4>
+                        <div class="bg-white p-3 rounded-lg font-mono text-xs">
+                            Base_Currency_Cost = Original_Cost × Exchange_Rate<br>
+                            (Using receipt date exchange rate)
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="example-box p-6 rounded-xl">
+                    <h3 class="text-xl font-semibold text-charcoal-900 mb-4">
+                        <i class="fas fa-chart-line text-green-600 mr-2"></i>Worked Example
+                    </h3>
+                    
+                    <div class="space-y-3">
+                        <div class="bg-white p-3 rounded-lg">
+                            <h4 class="font-semibold text-charcoal-900 text-sm">Inventory Layers:</h4>
+                            <ul class="text-xs text-charcoal-600 mt-1 space-y-1">
+                                <li>• Jan 1: 100 units @ $10.00 = $1,000</li>
+                                <li>• Jan 5: 150 units @ $10.50 = $1,575</li>
+                                <li>• Jan 10: 200 units @ $11.00 = $2,200</li>
+                            </ul>
+                        </div>
+                        
+                        <div class="bg-white p-3 rounded-lg">
+                            <h4 class="font-semibold text-charcoal-900 text-sm">Sale: 180 units @ $15.00</h4>
+                            <div class="text-xs text-charcoal-600 mt-1">
+                                <div>• Consume 100 units from Jan 1 layer: 100 × $10.00 = $1,000</div>
+                                <div>• Consume 80 units from Jan 5 layer: 80 × $10.50 = $840</div>
+                                <div class="font-semibold text-green-700 mt-2">Total COGS = $1,840</div>
+                            </div>
+                        </div>
+                        
+                        <div class="bg-green-50 p-3 rounded-lg">
+                            <h4 class="font-semibold text-green-900 text-sm">Profit Calculation:</h4>
+                            <div class="text-xs text-green-700 mt-1">
+                                <div>Revenue: 180 × $15.00 = $2,700</div>
+                                <div>COGS: $1,840</div>
+                                <div class="font-semibold">Gross Profit: $860 (31.9%)</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Stock Transfer Process -->
+    <section class="py-8 bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-8">
+                <h2 class="text-2xl font-bold text-charcoal-900 mb-4">Stock Transfer Process Flow</h2>
+                <p class="text-lg text-charcoal-600">Warehouse-to-warehouse inventory transfers with FIFO handling</p>
+            </div>
+            
+            <div class="bg-sage-50 rounded-2xl p-8">
+                <div class="grid lg:grid-cols-3 gap-8">
+                    <!-- Transfer Initiation -->
+                    <div class="bg-white p-6 rounded-xl shadow-sm">
+                        <div class="text-center mb-4">
+                            <div class="bg-blue-600 text-white rounded-full w-12 h-12 flex items-center justify-center text-xl font-bold mx-auto">1</div>
+                        </div>
+                        <h3 class="text-lg font-semibold text-charcoal-900 mb-3 text-center">Transfer Initiation</h3>
+                        <div class="space-y-2 text-sm">
+                            <div class="flex items-center">
+                                <i class="fas fa-check text-green-600 mr-2"></i>
+                                <span>Validate source availability</span>
+                            </div>
+                            <div class="flex items-center">
+                                <i class="fas fa-check text-green-600 mr-2"></i>
+                                <span>Check destination capacity</span>
+                            </div>
+                            <div class="flex items-center">
+                                <i class="fas fa-check text-green-600 mr-2"></i>
+                                <span>Create transfer document</span>
+                            </div>
+                            <div class="flex items-center">
+                                <i class="fas fa-check text-green-600 mr-2"></i>
+                                <span>Approve transfer request</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Source Processing -->
+                    <div class="bg-white p-6 rounded-xl shadow-sm">
+                        <div class="text-center mb-4">
+                            <div class="bg-amber-600 text-white rounded-full w-12 h-12 flex items-center justify-center text-xl font-bold mx-auto">2</div>
+                        </div>
+                        <h3 class="text-lg font-semibold text-charcoal-900 mb-3 text-center">Source Processing</h3>
+                        <div class="space-y-2 text-sm">
+                            <div class="flex items-center">
+                                <i class="fas fa-minus text-red-600 mr-2"></i>
+                                <span>Consume FIFO layers</span>
+                            </div>
+                            <div class="flex items-center">
+                                <i class="fas fa-calculator text-blue-600 mr-2"></i>
+                                <span>Calculate transfer cost</span>
+                            </div>
+                            <div class="flex items-center">
+                                <i class="fas fa-truck text-green-600 mr-2"></i>
+                                <span>Physical movement</span>
+                            </div>
+                            <div class="flex items-center">
+                                <i class="fas fa-clipboard text-purple-600 mr-2"></i>
+                                <span>Update source records</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Destination Processing -->
+                    <div class="bg-white p-6 rounded-xl shadow-sm">
+                        <div class="text-center mb-4">
+                            <div class="bg-green-600 text-white rounded-full w-12 h-12 flex items-center justify-center text-xl font-bold mx-auto">3</div>
+                        </div>
+                        <h3 class="text-lg font-semibold text-charcoal-900 mb-3 text-center">Destination Processing</h3>
+                        <div class="space-y-2 text-sm">
+                            <div class="flex items-center">
+                                <i class="fas fa-plus text-green-600 mr-2"></i>
+                                <span>Create new layer</span>
+                            </div>
+                            <div class="flex items-center">
+                                <i class="fas fa-dollar-sign text-blue-600 mr-2"></i>
+                                <span>Record transfer cost</span>
+                            </div>
+                            <div class="flex items-center">
+                                <i class="fas fa-check text-green-600 mr-2"></i>
+                                <span>Verify receipt</span>
+                            </div>
+                            <div class="flex items-center">
+                                <i class="fas fa-file text-purple-600 mr-2"></i>
+                                <span>Complete documentation</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Stock Over/Short Handling -->
+    <section class="py-8 bg-sage-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-8">
+                <h2 class="text-2xl font-bold text-charcoal-900 mb-4">Stock Over/Short Handling</h2>
+                <p class="text-lg text-charcoal-600">Managing inventory discrepancies during transfers</p>
+            </div>
+            
+            <div class="grid lg:grid-cols-2 gap-8">
+                <!-- Stock Shortage -->
+                <div class="bg-white rounded-xl shadow-sm overflow-hidden">
+                    <div class="bg-red-600 text-white px-6 py-4">
+                        <h3 class="text-xl font-semibold">
+                            <i class="fas fa-exclamation-triangle mr-2"></i>Stock Shortage (Short)
+                        </h3>
+                        <p class="text-red-100 text-sm mt-1">When actual stock is less than expected</p>
+                    </div>
+                    <div class="p-6">
+                        <div class="space-y-4">
+                            <div class="bg-red-50 p-4 rounded-lg">
+                                <h4 class="font-semibold text-red-900 mb-2">Causes:</h4>
+                                <ul class="text-red-700 text-sm space-y-1">
+                                    <li>• Damage during transit</li>
+                                    <li>• Theft or loss</li>
+                                    <li>• Counting errors</li>
+                                    <li>• System discrepancies</li>
+                                </ul>
+                            </div>
+                            
+                            <div class="bg-amber-50 p-4 rounded-lg">
+                                <h4 class="font-semibold text-amber-900 mb-2">Resolution Process:</h4>
+                                <ol class="text-amber-700 text-sm space-y-1">
+                                    <li>1. Investigate discrepancy cause</li>
+                                    <li>2. Adjust source inventory records</li>
+                                    <li>3. Record loss adjustment transaction</li>
+                                    <li>4. Update transfer documentation</li>
+                                    <li>5. Complete partial transfer</li>
+                                </ol>
+                            </div>
+                            
+                            <div class="formula-box p-4 rounded-lg">
+                                <h4 class="font-semibold text-charcoal-900 mb-2">Adjustment Formula:</h4>
+                                <div class="text-sm font-mono text-charcoal-700">
+                                    Loss_Quantity = Expected_Quantity - Actual_Quantity<br>
+                                    Loss_Value = Loss_Quantity × FIFO_Unit_Cost
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Stock Overage -->
+                <div class="bg-white rounded-xl shadow-sm overflow-hidden">
+                    <div class="bg-green-600 text-white px-6 py-4">
+                        <h3 class="text-xl font-semibold">
+                            <i class="fas fa-plus-circle mr-2"></i>Stock Overage (Over)
+                        </h3>
+                        <p class="text-green-100 text-sm mt-1">When actual stock exceeds expected</p>
+                    </div>
+                    <div class="p-6">
+                        <div class="space-y-4">
+                            <div class="bg-green-50 p-4 rounded-lg">
+                                <h4 class="font-semibold text-green-900 mb-2">Causes:</h4>
+                                <ul class="text-green-700 text-sm space-y-1">
+                                    <li>• Counting errors</li>
+                                    <li>• Unrecorded receipts</li>
+                                    <li>• System timing issues</li>
+                                    <li>• Mislabeled inventory</li>
+                                </ul>
+                            </div>
+                            
+                            <div class="bg-blue-50 p-4 rounded-lg">
+                                <h4 class="font-semibold text-blue-900 mb-2">Resolution Process:</h4>
+                                <ol class="text-blue-700 text-sm space-y-1">
+                                    <li>1. Verify actual quantity received</li>
+                                    <li>2. Investigate source of overage</li>
+                                    <li>3. Record gain adjustment transaction</li>
+                                    <li>4. Update inventory records</li>
+                                    <li>5. Complete full transfer</li>
+                                </ol>
+                            </div>
+                            
+                            <div class="formula-box p-4 rounded-lg">
+                                <h4 class="font-semibold text-charcoal-900 mb-2">Adjustment Formula:</h4>
+                                <div class="text-sm font-mono text-charcoal-700">
+                                    Gain_Quantity = Actual_Quantity - Expected_Quantity<br>
+                                    Gain_Value = Gain_Quantity × Estimated_Unit_Cost
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Worked Example - Stock Transfer -->
+    <section class="py-8 bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-8">
+                <h2 class="text-2xl font-bold text-charcoal-900 mb-4">Worked Example: Stock Transfer</h2>
+                <p class="text-lg text-charcoal-600">Complete transfer process with FIFO calculations</p>
+            </div>
+            
+            <div class="bg-sage-50 rounded-2xl p-8">
+                <div class="grid lg:grid-cols-2 gap-8">
+                    <div class="space-y-6">
+                        <div class="bg-white p-4 rounded-lg">
+                            <h3 class="font-semibold text-charcoal-900 mb-3">Transfer Details:</h3>
+                            <div class="space-y-2 text-sm">
+                                <div class="flex justify-between">
+                                    <span class="text-charcoal-600">Source:</span>
+                                    <span class="font-medium">Main Warehouse (WH-MAIN)</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span class="text-charcoal-600">Destination:</span>
+                                    <span class="font-medium">Regional Warehouse (WH-REG)</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span class="text-charcoal-600">Product:</span>
+                                    <span class="font-medium">Wireless Headphones (SKU-WH001)</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span class="text-charcoal-600">Quantity:</span>
+                                    <span class="font-medium">250 units</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="bg-white p-4 rounded-lg">
+                            <h3 class="font-semibold text-charcoal-900 mb-3">Source Inventory Layers:</h3>
+                            <div class="space-y-2 text-xs">
+                                <div class="flex justify-between">
+                                    <span>Jan 1: 100 units @ $45.00</span>
+                                    <span>$4,500.00</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span>Jan 8: 150 units @ $46.50</span>
+                                    <span>$6,975.00</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span>Jan 15: 200 units @ $47.00</span>
+                                    <span>$9,400.00</span>
+                                </div>
+                                <div class="border-t pt-2 flex justify-between font-semibold">
+                                    <span>Total Available: 450 units</span>
+                                    <span>$20,875.00</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="space-y-6">
+                        <div class="bg-white p-4 rounded-lg">
+                            <h3 class="font-semibold text-charcoal-900 mb-3">FIFO Consumption:</h3>
+                            <div class="space-y-2 text-xs">
+                                <div class="flex justify-between">
+                                    <span>Consume 100 units from Jan 1 layer</span>
+                                    <span>$4,500.00</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span>Consume 150 units from Jan 8 layer</span>
+                                    <span>$6,975.00</span>
+                                </div>
+                                <div class="border-t pt-2 flex justify-between font-semibold text-green-700">
+                                    <span>Total Transfer Cost:</span>
+                                    <span>$11,475.00</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="bg-white p-4 rounded-lg">
+                            <h3 class="font-semibold text-charcoal-900 mb-3">Destination Layer Creation:</h3>
+                            <div class="space-y-2 text-xs">
+                                <div class="flex justify-between">
+                                    <span>New Layer: 250 units</span>
+                                    <span>$11,475.00</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span>Unit Cost:</span>
+                                    <span class="font-semibold">$45.90</span>
+                                </div>
+                                <div class="text-xs text-charcoal-500 mt-2">
+                                    Transfer cost = Total consumed layer costs<br>
+                                    Unit cost = Total cost ÷ Quantity transferred
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="bg-green-50 p-4 rounded-lg">
+                            <h3 class="font-semibold text-green-900 mb-3">Result:</h3>
+                            <div class="space-y-1 text-sm text-green-700">
+                                <div>✓ Transfer completed successfully</div>
+                                <div>✓ Source inventory reduced by 250 units</div>
+                                <div>✓ Destination inventory increased by 250 units</div>
+                                <div>✓ New FIFO layer created at destination</div>
+                                <div>✓ Complete audit trail maintained</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Gross Profit Analysis -->
+    <section class="py-8 bg-sage-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-8">
+                <h2 class="text-2xl font-bold text-charcoal-900 mb-4">Gross Profit Analysis</h2>
+                <p class="text-lg text-charcoal-600">Multi-dimensional profitability reporting</p>
+            </div>
+            
+            <div class="grid md:grid-cols-3 gap-6">
+                <div class="bg-white p-6 rounded-xl shadow-sm">
+                    <div class="text-sage-600 text-3xl mb-4">
+                        <i class="fas fa-box"></i>
+                    </div>
+                    <h3 class="text-lg font-semibold text-charcoal-900 mb-3">By Product</h3>
+                    <div class="space-y-2 text-sm">
+                        <div class="flex justify-between">
+                            <span class="text-charcoal-600">Wireless Headphones:</span>
+                            <span class="font-semibold text-green-700">35.4% margin</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-charcoal-600">Bluetooth Speaker:</span>
+                            <span class="font-semibold text-green-700">28.6% margin</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-charcoal-600">USB-C Cable:</span>
+                            <span class="font-semibold text-green-700">40.0% margin</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="bg-white p-6 rounded-xl shadow-sm">
+                    <div class="text-sage-600 text-3xl mb-4">
+                        <i class="fas fa-warehouse"></i>
+                    </div>
+                    <h3 class="text-lg font-semibold text-charcoal-900 mb-3">By Warehouse</h3>
+                    <div class="space-y-2 text-sm">
+                        <div class="flex justify-between">
+                            <span class="text-charcoal-600">Main Warehouse:</span>
+                            <span class="font-semibold text-green-700">32.1% margin</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-charcoal-600">Regional Warehouse:</span>
+                            <span class="font-semibold text-green-700">29.8% margin</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-charcoal-600">Distribution Center:</span>
+                            <span class="font-semibold text-green-700">31.5% margin</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="bg-white p-6 rounded-xl shadow-sm">
+                    <div class="text-sage-600 text-3xl mb-4">
+                        <i class="fas fa-calendar-alt"></i>
+                    </div>
+                    <h3 class="text-lg font-semibold text-charcoal-900 mb-3">By Time Period</h3>
+                    <div class="space-y-2 text-sm">
+                        <div class="flex justify-between">
+                            <span class="text-charcoal-600">January 2024:</span>
+                            <span class="font-semibold text-green-700">34.0% margin</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-charcoal-600">Q1 2024:</span>
+                            <span class="font-semibold text-green-700">32.8% margin</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-charcoal-600">YTD 2024:</span>
+                            <span class="font-semibold text-green-700">33.2% margin</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-charcoal-900 text-white py-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center">
+                <div class="flex items-center justify-center mb-4">
+                    <i class="fas fa-warehouse text-sage-400 text-2xl mr-3"></i>
+                    <span class="text-xl font-semibold">FIFO Inventory System</span>
+                </div>
+                <p class="text-charcoal-300 mb-4">Complete implementation guide for modern inventory accounting</p>
+                <p class="text-sm text-charcoal-400">
+                    © 2024 FIFO Inventory Accounting System Guide. Built for developers and business analysts.
+                </p>
+            </div>
+        </div>
+    </footer>
+</body>
+</html>

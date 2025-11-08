@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FIFO Inventory Accounting System - Complete Implementation Guide</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        'sans': ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                    colors: {
+                        'sage': {
+                            50: '#f6f7f6',
+                            100: '#e3e7e3',
+                            200: '#c7d0c7',
+                            300: '#a3b2a3',
+                            400: '#7a927a',
+                            500: '#5c755c',
+                            600: '#495d49',
+                            700: '#3d4d3d',
+                            800: '#344134',
+                            900: '#2d372d',
+                        },
+                        'charcoal': {
+                            50: '#f6f6f6',
+                            100: '#e7e7e7',
+                            200: '#d1d1d1',
+                            300: '#b0b0b0',
+                            400: '#888888',
+                            500: '#6d6d6d',
+                            600: '#5d5d5d',
+                            700: '#4f4f4f',
+                            800: '#454545',
+                            900: '#3d3d3d',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .hero-gradient {
+            background: linear-gradient(135deg, #f6f7f6 0%, #e3e7e3 100%);
+        }
+        .card-hover {
+            transition: all 0.3s ease;
+        }
+        .card-hover:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        }
+        .nav-link {
+            position: relative;
+            transition: color 0.3s ease;
+        }
+        .nav-link:hover {
+            color: #5c755c;
+        }
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background-color: #5c755c;
+            transition: width 0.3s ease;
+        }
+        .nav-link:hover::after {
+            width: 100%;
+        }
+    </style>
+</head>
+<body class="bg-sage-50 font-sans">
+    <!-- Navigation -->
+    <nav class="bg-white shadow-sm sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center">
+                    <i class="fas fa-warehouse text-sage-600 text-2xl mr-3"></i>
+                    <span class="text-xl font-semibold text-charcoal-800">FIFO Inventory System</span>
+                </div>
+                <div class="hidden md:flex space-x-8">
+                    <a href="index.html" class="nav-link text-charcoal-600 hover:text-sage-600">Home</a>
+                    <a href="core-concepts.html" class="nav-link text-charcoal-600 hover:text-sage-600">Core Concepts</a>
+                    <a href="data-modeling.html" class="nav-link text-charcoal-600 hover:text-sage-600">Data Modeling</a>
+                    <a href="transaction-design.html" class="nav-link text-charcoal-600 hover:text-sage-600">Transaction Design</a>
+                    <a href="stock-flow-reporting.html" class="nav-link text-charcoal-600 hover:text-sage-600">Reporting</a>
+                    <a href="business-rules-process-flow.html" class="nav-link text-sage-600 font-medium">Business Rules</a>
+                    <a href="implementation-guide.html" class="nav-link text-charcoal-600 hover:text-sage-600">Implementation</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero-gradient py-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center">
+                <h1 class="text-5xl font-bold text-charcoal-900 mb-6">
+                    FIFO Inventory Accounting System
+                </h1>
+                <p class="text-xl text-charcoal-600 mb-8 max-w-3xl mx-auto">
+                    Complete end-to-end implementation guide for building a robust FIFO inventory management system with multi-warehouse, multi-currency support and comprehensive gross profit reporting.
+                </p>
+                <div class="flex justify-center space-x-4">
+                    <a href="#core-concepts" class="bg-sage-600 text-white px-8 py-3 rounded-lg font-medium hover:bg-sage-700 transition-colors">
+                        Start Learning
+                    </a>
+                    <a href="#implementation" class="bg-white text-sage-600 px-8 py-3 rounded-lg font-medium border border-sage-200 hover:bg-sage-50 transition-colors">
+                        View Implementation
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Overview Section -->
+    <section id="overview" class="py-16 bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl font-bold text-charcoal-900 mb-4">System Overview</h2>
+                <p class="text-lg text-charcoal-600 max-w-3xl mx-auto">
+                    A comprehensive FIFO inventory accounting system that handles complex business requirements including multiple warehouses, currencies, and detailed profit analysis.
+                </p>
+            </div>
+            
+            <div class="grid md:grid-cols-3 gap-8">
+                <div class="bg-sage-50 p-6 rounded-xl card-hover">
+                    <div class="text-sage-600 text-3xl mb-4">
+                        <i class="fas fa-layer-group"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold text-charcoal-900 mb-3">Multi-Warehouse Support</h3>
+                    <p class="text-charcoal-600">Manage inventory across multiple warehouse locations with real-time stock tracking and transfer capabilities.</p>
+                </div>
+                
+                <div class="bg-sage-50 p-6 rounded-xl card-hover">
+                    <div class="text-sage-600 text-3xl mb-4">
+                        <i class="fas fa-coins"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold text-charcoal-900 mb-3">Multi-Currency Processing</h3>
+                    <p class="text-charcoal-600">Handle international transactions with automatic currency conversion and exchange rate management.</p>
+                </div>
+                
+                <div class="bg-sage-50 p-6 rounded-xl card-hover">
+                    <div class="text-sage-600 text-3xl mb-4">
+                        <i class="fas fa-chart-line"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold text-charcoal-900 mb-3">Gross Profit Analysis</h3>
+                    <p class="text-charcoal-600">Detailed profit reporting by product, warehouse, and time period with FIFO cost calculations.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Key Features Grid -->
+    <section class="py-16 bg-sage-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl font-bold text-charcoal-900 mb-4">Key Features & Components</h2>
+                <p class="text-lg text-charcoal-600">Explore the comprehensive components of our FIFO inventory system</p>
+            </div>
+            
+            <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <a href="core-concepts.html" class="bg-white p-6 rounded-xl shadow-sm card-hover block">
+                    <div class="flex items-center mb-4">
+                        <div class="bg-sage-100 p-3 rounded-lg mr-4">
+                            <i class="fas fa-lightbulb text-sage-600 text-xl"></i>
+                        </div>
+                        <h3 class="text-lg font-semibold text-charcoal-900">Core Concepts</h3>
+                    </div>
+                    <p class="text-charcoal-600 text-sm">Understanding FIFO principles, business rules, and fundamental inventory accounting concepts.</p>
+                </a>
+                
+                <a href="data-modeling.html" class="bg-white p-6 rounded-xl shadow-sm card-hover block">
+                    <div class="flex items-center mb-4">
+                        <div class="bg-sage-100 p-3 rounded-lg mr-4">
+                            <i class="fas fa-database text-sage-600 text-xl"></i>
+                        </div>
+                        <h3 class="text-lg font-semibold text-charcoal-900">Data Modeling</h3>
+                    </div>
+                    <p class="text-charcoal-600 text-sm">Database schema design for multi-warehouse, multi-currency inventory management.</p>
+                </a>
+                
+                <a href="transaction-design.html" class="bg-white p-6 rounded-xl shadow-sm card-hover block">
+                    <div class="flex items-center mb-4">
+                        <div class="bg-sage-100 p-3 rounded-lg mr-4">
+                            <i class="fas fa-exchange-alt text-sage-600 text-xl"></i>
+                        </div>
+                        <h3 class="text-lg font-semibold text-charcoal-900">Transaction Design</h3>
+                    </div>
+                    <p class="text-charcoal-600 text-sm">FIFO logic implementation and transaction processing workflows.</p>
+                </a>
+                
+                <a href="stock-flow-reporting.html" class="bg-white p-6 rounded-xl shadow-sm card-hover block">
+                    <div class="flex items-center mb-4">
+                        <div class="bg-sage-100 p-3 rounded-lg mr-4">
+                            <i class="fas fa-chart-bar text-sage-600 text-xl"></i>
+                        </div>
+                        <h3 class="text-lg font-semibold text-charcoal-900">Stock Flow Reporting</h3>
+                    </div>
+                    <p class="text-charcoal-600 text-sm">Comprehensive reporting on inventory movements, valuations, and stock levels.</p>
+                </a>
+                
+                <a href="gross-profit-analysis.html" class="bg-white p-6 rounded-xl shadow-sm card-hover block">
+                    <div class="flex items-center mb-4">
+                        <div class="bg-sage-100 p-3 rounded-lg mr-4">
+                            <i class="fas fa-calculator text-sage-600 text-xl"></i>
+                        </div>
+                        <h3 class="text-lg font-semibold text-charcoal-900">Gross Profit Analysis</h3>
+                    </div>
+                    <p class="text-charcoal-600 text-sm">Advanced profit calculations by product, warehouse, and business dimensions.</p>
+                </a>
+                
+                <a href="implementation-guide.html" class="bg-white p-6 rounded-xl shadow-sm card-hover block">
+                    <div class="flex items-center mb-4">
+                        <div class="bg-sage-100 p-3 rounded-lg mr-4">
+                            <i class="fas fa-cogs text-sage-600 text-xl"></i>
+                        </div>
+                        <h3 class="text-lg font-semibold text-charcoal-900">Implementation Guide</h3>
+                    </div>
+                    <p class="text-charcoal-600 text-sm">Step-by-step process flow for building and deploying the software system.</p>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- System Architecture Preview -->
+    <section class="py-16 bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl font-bold text-charcoal-900 mb-4">System Architecture</h2>
+                <p class="text-lg text-charcoal-600">High-level overview of the FIFO inventory system components</p>
+            </div>
+            
+            <div class="bg-sage-50 rounded-2xl p-8">
+                <div class="grid md:grid-cols-4 gap-6">
+                    <div class="text-center">
+                        <div class="bg-white p-4 rounded-xl shadow-sm mb-4">
+                            <i class="fas fa-database text-sage-600 text-2xl"></i>
+                        </div>
+                        <h4 class="font-semibold text-charcoal-900 mb-2">Data Layer</h4>
+                        <p class="text-sm text-charcoal-600">Database schema with FIFO inventory layers and transaction history</p>
+                    </div>
+                    
+                    <div class="text-center">
+                        <div class="bg-white p-4 rounded-xl shadow-sm mb-4">
+                            <i class="fas fa-cogs text-sage-600 text-2xl"></i>
+                        </div>
+                        <h4 class="font-semibold text-charcoal-900 mb-2">Business Logic</h4>
+                        <p class="text-sm text-charcoal-600">FIFO calculation engine and transaction processing rules</p>
+                    </div>
+                    
+                    <div class="text-center">
+                        <div class="bg-white p-4 rounded-xl shadow-sm mb-4">
+                            <i class="fas fa-truck text-sage-600 text-2xl"></i>
+                        </div>
+                        <h4 class="font-semibold text-charcoal-900 mb-2">Warehouse Ops</h4>
+                        <p class="text-sm text-charcoal-600">Multi-warehouse inventory tracking and transfer management</p>
+                    </div>
+                    
+                    <div class="text-center">
+                        <div class="bg-white p-4 rounded-xl shadow-sm mb-4">
+                            <i class="fas fa-chart-pie text-sage-600 text-2xl"></i>
+                        </div>
+                        <h4 class="font-semibold text-charcoal-900 mb-2">Reporting</h4>
+                        <p class="text-sm text-charcoal-600">Gross profit analysis and inventory valuation reports</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Interactive Tools Section -->
+    <section class="py-16 bg-sage-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl font-bold text-charcoal-900 mb-4">Try Our Interactive Tools</h2>
+                <p class="text-lg text-charcoal-600">Experience FIFO inventory management with hands-on demonstrations</p>
+            </div>
+            
+            <div class="grid md:grid-cols-2 gap-8">
+                <!-- FIFO Calculator -->
+                <div class="bg-white rounded-xl p-8 shadow-sm card-hover">
+                    <div class="text-center mb-6">
+                        <div class="bg-sage-100 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4">
+                            <i class="fas fa-calculator text-sage-600 text-2xl"></i>
+                        </div>
+                        <h3 class="text-2xl font-semibold text-charcoal-900 mb-3">FIFO Calculator</h3>
+                        <p class="text-charcoal-600 mb-6">Interactive tool to understand FIFO cost calculations and inventory valuations with real-time layer tracking.</p>
+                    </div>
+                    
+                    <div class="bg-sage-50 p-4 rounded-lg mb-6">
+                        <h4 class="font-semibold text-charcoal-900 mb-2">What you can do:</h4>
+                        <ul class="text-charcoal-600 text-sm space-y-1">
+                            <li>• Add inventory layers with different costs</li>
+                            <li>• Simulate sales transactions</li>
+                            <li>• See FIFO consumption in action</li>
+                            <li>• Calculate gross profit and margins</li>
+                            <li>• Track remaining inventory layers</li>
+                        </ul>
+                    </div>
+                    
+                    <a href="fifo-calculator.html" class="w-full inline-flex items-center justify-center bg-sage-600 text-white px-6 py-3 rounded-lg hover:bg-sage-700 transition-colors font-medium text-lg">
+                        <i class="fas fa-play mr-2"></i>
+                        Try FIFO Calculator Now
+                    </a>
+                </div>
+                
+                <!-- Database Schema -->
+                <div class="bg-white rounded-xl p-8 shadow-sm card-hover">
+                    <div class="text-center mb-6">
+                        <div class="bg-sage-100 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4">
+                            <i class="fas fa-database text-sage-600 text-2xl"></i>
+                        </div>
+                        <h3 class="text-2xl font-semibold text-charcoal-900 mb-3">Database Schema</h3>
+                        <p class="text-charcoal-600 mb-6">Interactive database diagram with table relationships, field definitions, and comprehensive schema documentation.</p>
+                    </div>
+                    
+                    <div class="bg-sage-50 p-4 rounded-lg mb-6">
+                        <h4 class="font-semibold text-charcoal-900 mb-2">What you'll see:</h4>
+                        <ul class="text-charcoal-600 text-sm space-y-1">
+                            <li>• Interactive ERD diagram</li>
+                            <li>• Complete table structures</li>
+                            <li>• Foreign key relationships</li>
+                            <li>• Field definitions and constraints</li>
+                            <li>• Multi-warehouse and multi-currency support</li>
+                        </ul>
+                    </div>
+                    
+                    <a href="database-schema.html" class="w-full inline-flex items-center justify-center bg-sage-600 text-white px-6 py-3 rounded-lg hover:bg-sage-700 transition-colors font-medium text-lg">
+                        <i class="fas fa-sitemap mr-2"></i>
+                        View Database Schema
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-charcoal-900 text-white py-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center">
+                <div class="flex items-center justify-center mb-4">
+                    <i class="fas fa-warehouse text-sage-400 text-2xl mr-3"></i>
+                    <span class="text-xl font-semibold">FIFO Inventory System</span>
+                </div>
+                <p class="text-charcoal-300 mb-4">Complete implementation guide for modern inventory accounting</p>
+                <p class="text-sm text-charcoal-400">
+                    © 2024 FIFO Inventory Accounting System Guide. Built for developers and business analysts.
+                </p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Smooth scrolling for navigation links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                document.querySelector(this.getAttribute('href')).scrollIntoView({
+                    behavior: 'smooth'
+                });
+            });
+        });
+
+        // Add scroll effect to navigation
+        window.addEventListener('scroll', function() {
+            const nav = document.querySelector('nav');
+            if (window.scrollY > 50) {
+                nav.classList.add('shadow-md');
+            } else {
+                nav.classList.remove('shadow-md');
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stock Flow Reporting - FIFO Inventory Accounting System</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        'sans': ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                    colors: {
+                        'sage': {
+                            50: '#f6f7f6',
+                            100: '#e3e7e3',
+                            200: '#c7d0c7',
+                            300: '#a3b2a3',
+                            400: '#7a927a',
+                            500: '#5c755c',
+                            600: '#495d49',
+                            700: '#3d4d3d',
+                            800: '#344134',
+                            900: '#2d372d',
+                        },
+                        'charcoal': {
+                            50: '#f6f6f6',
+                            100: '#e7e7e7',
+                            200: '#d1d1d1',
+                            300: '#b0b0b0',
+                            400: '#888888',
+                            500: '#6d6d6d',
+                            600: '#5d5d5d',
+                            700: '#4f4f4f',
+                            800: '#454545',
+                            900: '#3d3d3d',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .nav-link {
+            position: relative;
+            transition: color 0.3s ease;
+        }
+        .nav-link:hover {
+            color: #5c755c;
+        }
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background-color: #5c755c;
+            transition: width 0.3s ease;
+        }
+        .nav-link:hover::after {
+            width: 100%;
+        }
+        .report-card {
+            transition: all 0.3s ease;
+        }
+        .report-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1);
+        }
+    </style>
+</head>
+<body class="bg-sage-50 font-sans">
+    <!-- Navigation -->
+    <nav class="bg-white shadow-sm sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center">
+                    <a href="index.html" class="flex items-center">
+                        <i class="fas fa-warehouse text-sage-600 text-2xl mr-3"></i>
+                        <span class="text-xl font-semibold text-charcoal-800">FIFO Inventory System</span>
+                    </a>
+                </div>
+                <div class="hidden md:flex space-x-8">
+                    <a href="index.html" class="nav-link text-charcoal-600 hover:text-sage-600">Home</a>
+                    <a href="core-concepts.html" class="nav-link text-charcoal-600 hover:text-sage-600">Core Concepts</a>
+                    <a href="data-modeling.html" class="nav-link text-charcoal-600 hover:text-sage-600">Data Modeling</a>
+                    <a href="transaction-design.html" class="nav-link text-charcoal-600 hover:text-sage-600">Transaction Design</a>
+                    <a href="stock-flow-reporting.html" class="nav-link text-sage-600 font-medium">Reporting</a>
+                    <a href="implementation-guide.html" class="nav-link text-charcoal-600 hover:text-sage-600">Implementation</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="bg-gradient-to-r from-sage-100 to-sage-200 py-16">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center">
+                <h1 class="text-4xl font-bold text-charcoal-900 mb-4">Stock Flow Reporting</h1>
+                <p class="text-xl text-charcoal-600 max-w-3xl mx-auto">
+                    Comprehensive reporting system for inventory movements, valuations, and FIFO-based gross profit analysis across multiple warehouses and currencies.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Reporting Overview -->
+    <section class="py-16 bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl font-bold text-charcoal-900 mb-4">Reporting Capabilities</h2>
+                <p class="text-lg text-charcoal-600">Complete visibility into inventory performance and profitability</p>
+            </div>
+            
+            <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+                <div class="report-card bg-sage-50 p-6 rounded-xl">
+                    <div class="text-sage-600 text-3xl mb-4">
+                        <i class="fas fa-chart-line"></i>
+                    </div>
+                    <h3 class="text-lg font-semibold text-charcoal-900 mb-2">Stock Movement</h3>
+                    <p class="text-charcoal-600 text-sm">Track all inventory transactions with detailed audit trails and movement history.</p>
+                </div>
+                
+                <div class="report-card bg-sage-50 p-6 rounded-xl">
+                    <div class="text-sage-600 text-3xl mb-4">
+                        <i class="fas fa-calculator"></i>
+                    </div>
+                    <h3 class="text-lg font-semibold text-charcoal-900 mb-2">FIFO Valuation</h3>
+                    <p class="text-charcoal-600 text-sm">Real-time inventory valuation using FIFO cost layers with multi-currency support.</p>
+                </div>
+                
+                <div class="report-card bg-sage-50 p-6 rounded-xl">
+                    <div class="text-sage-600 text-3xl mb-4">
+                        <i class="fas fa-coins"></i>
+                    </div>
+                    <h3 class="text-lg font-semibold text-charcoal-900 mb-2">Gross Profit Analysis</h3>
+                    <p class="text-charcoal-600 text-sm">Detailed profitability analysis by product, warehouse, and time period using actual FIFO costs.</p>
+                </div>
+                
+                <div class="report-card bg-sage-50 p-6 rounded-xl">
+                    <div class="text-sage-600 text-3xl mb-4">
+                        <i class="fas fa-warehouse"></i>
+                    </div>
+                    <h3 class="text-lg font-semibold text-charcoal-900 mb-2">Warehouse Performance</h3>
+                    <p class="text-charcoal-600 text-sm">Comparative analysis across multiple warehouse locations with transfer tracking.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Key Reports -->
+    <section class="py-16 bg-sage-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl font-bold text-charcoal-900 mb-4">Essential Reports</h2>
+                <p class="text-lg text-charcoal-600">Core reporting templates for inventory management</p>
+            </div>
+            
+            <div class="space-y-8">
+                <!-- Stock Status Report -->
+                <div class="bg-white rounded-xl shadow-sm overflow-hidden">
+                    <div class="bg-sage-600 text-white px-6 py-4">
+                        <h3 class="text-xl font-semibold">
+                            <i class="fas fa-boxes mr-2"></i>Stock Status Report
+                        </h3>
+                        <p class="text-sage-100 text-sm mt-1">Real-time inventory levels with FIFO valuation</p>
+                    </div>
+                    <div class="p-6">
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-sm">
+                                <thead class="bg-sage-50">
+                                    <tr>
+                                        <th class="px-4 py-3 text-left font-semibold text-charcoal-900">Product Code</th>
+                                        <th class="px-4 py-3 text-left font-semibold text-charcoal-900">Product Name</th>
+                                        <th class="px-4 py-3 text-left font-semibold text-charcoal-900">Warehouse</th>
+                                        <th class="px-4 py-3 text-right font-semibold text-charcoal-900">Quantity</th>
+                                        <th class="px-4 py-3 text-right font-semibold text-charcoal-900">FIFO Unit Cost</th>
+                                        <th class="px-4 py-3 text-right font-semibold text-charcoal-900">Total Value</th>
+                                        <th class="px-4 py-3 text-center font-semibold text-charcoal-900">Last Movement</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-sage-100">
+                                    <tr class="hover:bg-sage-50">
+                                        <td class="px-4 py-3 text-charcoal-700">PROD-001</td>
+                                        <td class="px-4 py-3 text-charcoal-700">Wireless Headphones</td>
+                                        <td class="px-4 py-3 text-charcoal-700">WH-NYC</td>
+                                        <td class="px-4 py-3 text-right text-charcoal-700">150</td>
+                                        <td class="px-4 py-3 text-right text-charcoal-700">$45.20</td>
+                                        <td class="px-4 py-3 text-right font-semibold text-charcoal-900">$6,780.00</td>
+                                        <td class="px-4 py-3 text-center text-charcoal-700">2024-01-15</td>
+                                    </tr>
+                                    <tr class="hover:bg-sage-50">
+                                        <td class="px-4 py-3 text-charcoal-700">PROD-001</td>
+                                        <td class="px-4 py-3 text-charcoal-700">Wireless Headphones</td>
+                                        <td class="px-4 py-3 text-charcoal-700">WH-LA</td>
+                                        <td class="px-4 py-3 text-right text-charcoal-700">85</td>
+                                        <td class="px-4 py-3 text-right text-charcoal-700">$47.50</td>
+                                        <td class="px-4 py-3 text-right font-semibold text-charcoal-900">$4,037.50</td>
+                                        <td class="px-4 py-3 text-center text-charcoal-700">2024-01-12</td>
+                                    </tr>
+                                    <tr class="hover:bg-sage-50">
+                                        <td class="px-4 py-3 text-charcoal-700">PROD-002</td>
+                                        <td class="px-4 py-3 text-charcoal-700">Bluetooth Speaker</td>
+                                        <td class="px-4 py-3 text-charcoal-700">WH-NYC</td>
+                                        <td class="px-4 py-3 text-right text-charcoal-700">200</td>
+                                        <td class="px-4 py-3 text-right text-charcoal-700">$32.15</td>
+                                        <td class="px-4 py-3 text-right font-semibold text-charcoal-900">$6,430.00</td>
+                                        <td class="px-4 py-3 text-center text-charcoal-700">2024-01-14</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Stock Movement Report -->
+                <div class="bg-white rounded-xl shadow-sm overflow-hidden">
+                    <div class="bg-sage-600 text-white px-6 py-4">
+                        <h3 class="text-xl font-semibold">
+                            <i class="fas fa-exchange-alt mr-2"></i>Stock Movement Report
+                        </h3>
+                        <p class="text-sage-100 text-sm mt-1">Detailed transaction history with FIFO cost tracking</p>
+                    </div>
+                    <div class="p-6">
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-sm">
+                                <thead class="bg-sage-50">
+                                    <tr>
+                                        <th class="px-4 py-3 text-left font-semibold text-charcoal-900">Date</th>
+                                        <th class="px-4 py-3 text-left font-semibold text-charcoal-900">Product</th>
+                                        <th class="px-4 py-3 text-left font-semibold text-charcoal-900">Warehouse</th>
+                                        <th class="px-4 py-3 text-left font-semibold text-charcoal-900">Type</th>
+                                        <th class="px-4 py-3 text-right font-semibold text-charcoal-900">Quantity</th>
+                                        <th class="px-4 py-3 text-right font-semibold text-charcoal-900">Unit Cost</th>
+                                        <th class="px-4 py-3 text-right font-semibold text-charcoal-900">Total Cost</th>
+                                        <th class="px-4 py-3 text-left font-semibold text-charcoal-900">Reference</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-sage-100">
+                                    <tr class="hover:bg-sage-50">
+                                        <td class="px-4 py-3 text-charcoal-700">2024-01-15</td>
+                                        <td class="px-4 py-3 text-charcoal-700">Wireless Headphones</td>
+                                        <td class="px-4 py-3 text-charcoal-700">WH-NYC</td>
+                                        <td class="px-4 py-3"><span class="bg-red-100 text-red-800 px-2 py-1 rounded-full text-xs">OUT</span></td>
+                                        <td class="px-4 py-3 text-right text-charcoal-700">25</td>
+                                        <td class="px-4 py-3 text-right text-charcoal-700">$45.20</td>
+                                        <td class="px-4 py-3 text-right font-semibold text-charcoal-900">$1,130.00</td>
+                                        <td class="px-4 py-3 text-charcoal-700">SO-2024-001</td>
+                                    </tr>
+                                    <tr class="hover:bg-sage-50">
+                                        <td class="px-4 py-3 text-charcoal-700">2024-01-14</td>
+                                        <td class="px-4 py-3 text-charcoal-700">Bluetooth Speaker</td>
+                                        <td class="px-4 py-3 text-charcoal-700">WH-NYC</td>
+                                        <td class="px-4 py-3"><span class="bg-green-100 text-green-800 px-2 py-1 rounded-full text-xs">IN</span></td>
+                                        <td class="px-4 py-3 text-right text-charcoal-700">100</td>
+                                        <td class="px-4 py-3 text-right text-charcoal-700">$32.15</td>
+                                        <td class="px-4 py-3 text-right font-semibold text-charcoal-900">$3,215.00</td>
+                                        <td class="px-4 py-3 text-charcoal-700">PO-2024-003</td>
+                                    </tr>
+                                    <tr class="hover:bg-sage-50">
+                                        <td class="px-4 py-3 text-charcoal-700">2024-01-13</td>
+                                        <td class="px-4 py-3 text-charcoal-700">Wireless Headphones</td>
+                                        <td class="px-4 py-3 text-charcoal-700">WH-LA</td>
+                                        <td class="px-4 py-3"><span class="bg-blue-100 text-blue-800 px-2 py-1 rounded-full text-xs">TRANSFER</span></td>
+                                        <td class="px-4 py-3 text-right text-charcoal-700">50</td>
+                                        <td class="px-4 py-3 text-right text-charcoal-700">$46.80</td>
+                                        <td class="px-4 py-3 text-right font-semibold text-charcoal-900">$2,340.00</td>
+                                        <td class="px-4 py-3 text-charcoal-700">TO-2024-002</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- FIFO Layer Report -->
+                <div class="bg-white rounded-xl shadow-sm overflow-hidden">
+                    <div class="bg-sage-600 text-white px-6 py-4">
+                        <h3 class="text-xl font-semibold">
+                            <i class="fas fa-layer-group mr-2"></i>FIFO Layer Analysis
+                        </h3>
+                        <p class="text-sage-100 text-sm mt-1">Detailed view of inventory cost layers</p>
+                    </div>
+                    <div class="p-6">
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-sm">
+                                <thead class="bg-sage-50">
+                                    <tr>
+                                        <th class="px-4 py-3 text-left font-semibold text-charcoal-900">Product</th>
+                                        <th class="px-4 py-3 text-left font-semibold text-charcoal-900">Warehouse</th>
+                                        <th class="px-4 py-3 text-left font-semibold text-charcoal-900">Receipt Date</th>
+                                        <th class="px-4 py-3 text-left font-semibold text-charcoal-900">Source</th>
+                                        <th class="px-4 py-3 text-right font-semibold text-charcoal-900">Original Qty</th>
+                                        <th class="px-4 py-3 text-right font-semibold text-charcoal-900">Remaining</th>
+                                        <th class="px-4 py-3 text-right font-semibold text-charcoal-900">Unit Cost</th>
+                                        <th class="px-4 py-3 text-right font-semibold text-charcoal-900">Layer Value</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-sage-100">
+                                    <tr class="hover:bg-sage-50">
+                                        <td class="px-4 py-3 text-charcoal-700">Wireless Headphones</td>
+                                        <td class="px-4 py-3 text-charcoal-700">WH-NYC</td>
+                                        <td class="px-4 py-3 text-charcoal-700">2024-01-10</td>
+                                        <td class="px-4 py-3 text-charcoal-700">PO-2024-001</td>
+                                        <td class="px-4 py-3 text-right text-charcoal-700">200</td>
+                                        <td class="px-4 py-3 text-right text-charcoal-700">125</td>
+                                        <td class="px-4 py-3 text-right text-charcoal-700">$45.20</td>
+                                        <td class="px-4 py-3 text-right font-semibold text-charcoal-900">$5,650.00</td>
+                                    </tr>
+                                    <tr class="hover:bg-sage-50">
+                                        <td class="px-4 py-3 text-charcoal-700">Wireless Headphones</td>
+                                        <td class="px-4 py-3 text-charcoal-700">WH-LA</td>
+                                        <td class="px-4 py-3 text-charcoal-700">2024-01-08</td>
+                                        <td class="px-4 py-3 text-charcoal-700">PO-2024-002</td>
+                                        <td class="px-4 py-3 text-right text-charcoal-700">100</td>
+                                        <td class="px-4 py-3 text-right text-charcoal-700">85</td>
+                                        <td class="px-4 py-3 text-right text-charcoal-700">$47.50</td>
+                                        <td class="px-4 py-3 text-right font-semibold text-charcoal-900">$4,037.50</td>
+                                    </tr>
+                                    <tr class="hover:bg-sage-50">
+                                        <td class="px-4 py-3 text-charcoal-700">Bluetooth Speaker</td>
+                                        <td class="px-4 py-3 text-charcoal-700">WH-NYC</td>
+                                        <td class="px-4 py-3 text-charcoal-700">2024-01-05</td>
+                                        <td class="px-4 py-3 text-charcoal-700">PO-2024-003</td>
+                                        <td class="px-4 py-3 text-right text-charcoal-700">300</td>
+                                        <td class="px-4 py-3 text-right text-charcoal-700">200</td>
+                                        <td class="px-4 py-3 text-right text-charcoal-700">$32.15</td>
+                                        <td class="px-4 py-3 text-right font-semibold text-charcoal-900">$6,430.00</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Gross Profit Analysis -->
+    <section class="py-16 bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl font-bold text-charcoal-900 mb-4">Gross Profit Analysis</h2>
+                <p class="text-lg text-charcoal-600">FIFO-based profitability reporting by multiple dimensions</p>
+            </div>
+            
+            <div class="grid lg:grid-cols-3 gap-8 mb-12">
+                <div class="bg-sage-50 p-6 rounded-xl">
+                    <div class="text-sage-600 text-3xl mb-4">
+                        <i class="fas fa-box"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold text-charcoal-900 mb-3">By Product</h3>
+                    <p class="text-charcoal-600">Analyze profitability at the product level using actual FIFO costs from inventory layers.</p>
+                </div>
+                
+                <div class="bg-sage-50 p-6 rounded-xl">
+                    <div class="text-sage-600 text-3xl mb-4">
+                        <i class="fas fa-warehouse"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold text-charcoal-900 mb-3">By Warehouse</h3>
+                    <p class="text-charcoal-600">Compare performance across warehouse locations with detailed cost and profit metrics.</p>
+                </div>
+                
+                <div class="bg-sage-50 p-6 rounded-xl">
+                    <div class="text-sage-600 text-3xl mb-4">
+                        <i class="fas fa-calendar-alt"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold text-charcoal-900 mb-3">By Time Period</h3>
+                    <p class="text-charcoal-600">Track profitability trends over time with monthly, quarterly, and annual analysis.</p>
+                </div>
+            </div>
+
+            <!-- Gross Profit Report Example -->
+            <div class="bg-white rounded-xl shadow-sm overflow-hidden">
+                <div class="bg-sage-600 text-white px-6 py-4">
+                    <h3 class="text-xl font-semibold">
+                        <i class="fas fa-chart-pie mr-2"></i>Gross Profit Analysis - By Product
+                    </h3>
+                    <p class="text-sage-100 text-sm mt-1">January 2024 - FIFO Cost Method</p>
+                </div>
+                <div class="p-6">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-sm">
+                            <thead class="bg-sage-50">
+                                <tr>
+                                    <th class="px-4 py-3 text-left font-semibold text-charcoal-900">Product</th>
+                                    <th class="px-4 py-3 text-right font-semibold text-charcoal-900">Units Sold</th>
+                                    <th class="px-4 py-3 text-right font-semibold text-charcoal-900">Revenue</th>
+                                    <th class="px-4 py-3 text-right font-semibold text-charcoal-900">FIFO COGS</th>
+                                    <th class="px-4 py-3 text-right font-semibold text-charcoal-900">Gross Profit</th>
+                                    <th class="px-4 py-3 text-right font-semibold text-charcoal-900">Margin %</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-sage-100">
+                                <tr class="hover:bg-sage-50">
+                                    <td class="px-4 py-3 text-charcoal-700">Wireless Headphones</td>
+                                    <td class="px-4 py-3 text-right text-charcoal-700">125</td>
+                                    <td class="px-4 py-3 text-right text-charcoal-700">$8,750.00</td>
+                                    <td class="px-4 py-3 text-right text-charcoal-700">$5,650.00</td>
+                                    <td class="px-4 py-3 text-right font-semibold text-green-700">$3,100.00</td>
+                                    <td class="px-4 py-3 text-right font-semibold text-green-700">35.4%</td>
+                                </tr>
+                                <tr class="hover:bg-sage-50">
+                                    <td class="px-4 py-3 text-charcoal-700">Bluetooth Speaker</td>
+                                    <td class="px-4 py-3 text-right text-charcoal-700">100</td>
+                                    <td class="px-4 py-3 text-right text-charcoal-700">$4,500.00</td>
+                                    <td class="px-4 py-3 text-right text-charcoal-700">$3,215.00</td>
+                                    <td class="px-4 py-3 text-right font-semibold text-green-700">$1,285.00</td>
+                                    <td class="px-4 py-3 text-right font-semibold text-green-700">28.6%</td>
+                                </tr>
+                                <tr class="hover:bg-sage-50">
+                                    <td class="px-4 py-3 text-charcoal-700">USB-C Cable</td>
+                                    <td class="px-4 py-3 text-right text-charcoal-700">200</td>
+                                    <td class="px-4 py-3 text-right text-charcoal-700">$2,000.00</td>
+                                    <td class="px-4 py-3 text-right text-charcoal-700">$1,200.00</td>
+                                    <td class="px-4 py-3 text-right font-semibold text-green-700">$800.00</td>
+                                    <td class="px-4 py-3 text-right font-semibold text-green-700">40.0%</td>
+                                </tr>
+                                <tr class="bg-sage-100 font-semibold">
+                                    <td class="px-4 py-3 text-charcoal-900">Total</td>
+                                    <td class="px-4 py-3 text-right text-charcoal-900">425</td>
+                                    <td class="px-4 py-3 text-right text-charcoal-900">$15,250.00</td>
+                                    <td class="px-4 py-3 text-right text-charcoal-900">$10,065.00</td>
+                                    <td class="px-4 py-3 text-right text-green-700">$5,185.00</td>
+                                    <td class="px-4 py-3 text-right text-green-700">34.0%</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Multi-Currency Reporting -->
+    <section class="py-16 bg-sage-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl font-bold text-charcoal-900 mb-4">Multi-Currency Reporting</h2>
+                <p class="text-lg text-charcoal-600">Handling international transactions with exchange rate management</p>
+            </div>
+            
+            <div class="grid md:grid-cols-2 gap-8">
+                <div class="bg-white p-8 rounded-xl shadow-sm">
+                    <h3 class="text-xl font-semibold text-charcoal-900 mb-6">
+                        <i class="fas fa-exchange-alt text-sage-600 mr-2"></i>Currency Conversion
+                    </h3>
+                    <div class="space-y-4">
+                        <div class="flex justify-between items-center p-3 bg-sage-50 rounded-lg">
+                            <span class="text-charcoal-700">EUR to USD Rate</span>
+                            <span class="font-semibold text-charcoal-900">1.0850</span>
+                        </div>
+                        <div class="flex justify-between items-center p-3 bg-sage-50 rounded-lg">
+                            <span class="text-charcoal-700">GBP to USD Rate</span>
+                            <span class="font-semibold text-charcoal-900">1.2650</span>
+                        </div>
+                        <div class="flex justify-between items-center p-3 bg-sage-50 rounded-lg">
+                            <span class="text-charcoal-700">CAD to USD Rate</span>
+                            <span class="font-semibold text-charcoal-900">0.7420</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="bg-white p-8 rounded-xl shadow-sm">
+                    <h3 class="text-xl font-semibold text-charcoal-900 mb-6">
+                        <i class="fas fa-chart-bar text-sage-600 mr-2"></i>Reporting Features
+                    </h3>
+                    <ul class="space-y-3">
+                        <li class="flex items-center">
+                            <i class="fas fa-check text-green-600 mr-3"></i>
+                            <span class="text-charcoal-700">Real-time exchange rate updates</span>
+                        </li>
+                        <li class="flex items-center">
+                            <i class="fas fa-check text-green-600 mr-3"></i>
+                            <span class="text-charcoal-700">Historical rate tracking</span>
+                        </li>
+                        <li class="flex items-center">
+                            <i class="fas fa-check text-green-600 mr-3"></i>
+                            <span class="text-charcoal-700">Currency gain/loss calculations</span>
+                        </li>
+                        <li class="flex items-center">
+                            <i class="fas fa-check text-green-600 mr-3"></i>
+                            <span class="text-charcoal-700">Multi-currency profit analysis</span>
+                        </li>
+                        <li class="flex items-center">
+                            <i class="fas fa-check text-green-600 mr-3"></i>
+                            <span class="text-charcoal-700">Consolidated reporting in base currency</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Dashboard Features -->
+    <section class="py-16 bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl font-bold text-charcoal-900 mb-4">Interactive Dashboard</h2>
+                <p class="text-lg text-charcoal-600">Real-time insights and visual analytics</p>
+            </div>
+            
+            <div class="grid md:grid-cols-3 gap-8">
+                <div class="bg-sage-50 p-6 rounded-xl text-center">
+                    <div class="text-sage-600 text-4xl mb-4">
+                        <i class="fas fa-tachometer-alt"></i>
+                    </div>
+                    <h3 class="text-lg font-semibold text-charcoal-900 mb-2">Real-Time Updates</h3>
+                    <p class="text-charcoal-600 text-sm">Live inventory data with automatic refresh and alerts for critical stock levels.</p>
+                </div>
+                
+                <div class="bg-sage-50 p-6 rounded-xl text-center">
+                    <div class="text-sage-600 text-4xl mb-4">
+                        <i class="fas fa-chart-line"></i>
+                    </div>
+                    <h3 class="text-lg font-semibold text-charcoal-900 mb-2">Visual Analytics</h3>
+                    <p class="text-charcoal-600 text-sm">Interactive charts and graphs showing trends, patterns, and performance metrics.</p>
+                </div>
+                
+                <div class="bg-sage-50 p-6 rounded-xl text-center">
+                    <div class="text-sage-600 text-4xl mb-4">
+                        <i class="fas fa-download"></i>
+                    </div>
+                    <h3 class="text-lg font-semibold text-charcoal-900 mb-2">Export Capabilities</h3>
+                    <p class="text-charcoal-600 text-sm">Export reports in multiple formats: PDF, Excel, CSV for further analysis and sharing.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Navigation to Next Section -->
+    <section class="py-12 bg-sage-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <h3 class="text-2xl font-semibold text-charcoal-900 mb-4">Ready to implement?</h3>
+            <p class="text-lg text-charcoal-600 mb-8">Get the complete implementation guide and deployment process</p>
+            <a href="implementation-guide.html" class="inline-flex items-center bg-sage-600 text-white px-8 py-3 rounded-lg font-medium hover:bg-sage-700 transition-colors">
+                Continue to Implementation Guide
+                <i class="fas fa-arrow-right ml-2"></i>
+            </a>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-charcoal-900 text-white py-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center">
+                <div class="flex items-center justify-center mb-4">
+                    <i class="fas fa-warehouse text-sage-400 text-2xl mr-3"></i>
+                    <span class="text-xl font-semibold">FIFO Inventory System</span>
+                </div>
+                <p class="text-charcoal-300 mb-4">Complete implementation guide for modern inventory accounting</p>
+                <p class="text-sm text-charcoal-400">
+                    © 2024 FIFO Inventory Accounting System Guide. Built for developers and business analysts.
+                </p>
+            </div>
+        </div>
+    </footer>
+</body>
+</html>
